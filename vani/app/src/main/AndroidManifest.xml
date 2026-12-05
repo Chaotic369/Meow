@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- SELFPATCH-PERMS-BEGIN -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <!-- SELFPATCH-PERMS-END -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -66,5 +71,41 @@
                         <action android:name="com.vani.app.RUN_ACTION"/>
                     </intent-filter>
                 </receiver>
+        <!-- SELFPATCH-BEGIN -->
+        <activity
+            android:name="com.vani.app.selfpatch.DevPatchActivity"
+            android:exported="true"
+            android:label="Vani DevPatch"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name="com.vani.app.selfpatch.MyAccessibilityService"
+            android:exported="false"
+            android:label="Vani DevPatch"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/selfpatch_accessibility" />
+        </service>
+
+        <provider
+            android:name="com.vani.app.selfpatch.DevPatchFileProvider"
+            android:authorities="${applicationId}.selfpatch.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/selfpatch_file_paths" />
+        </provider>
+        <!-- SELFPATCH-END -->
             </application>
 </manifest>

@@ -28,15 +28,30 @@ val fetchSherpa by tasks.registering {
 }
 tasks.named("preBuild") { dependsOn(fetchSherpa) }
 
+val verCode = (project.findProperty("verCode") as String?)?.toIntOrNull() ?: 1
+val verName = (project.findProperty("verName") as String?) ?: "1.0.0"
+
 android {
+    signingConfigs {
+        create("release") {
+            val ks = file("dev-signing.jks")
+            if (ks.exists()) {
+                storeFile = ks
+                storePassword = "selfpatch123"
+                keyAlias = "selfpatch"
+                keyPassword = "selfpatch123"
+            }
+        }
+    }
+
     namespace = "com.vani.app"
     compileSdk = 35
     defaultConfig {
         applicationId = "com.vani.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = verCode
+        versionName = verName
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
     flavorDimensions += "dist"
@@ -48,6 +63,9 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     buildTypes { release { isMinifyEnabled = false } }
+        release {
+            signingConfig = signingConfigs.getByName("release")
+        }
     testOptions { unitTests.isReturnDefaultValues = true }
 }
 dependencies {
