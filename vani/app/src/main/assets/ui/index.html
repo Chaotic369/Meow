@@ -582,6 +582,16 @@ html.tint #bgfx,html.tint #edgefx,html.tint::before{filter:hue-rotate(var(--hue)
 .lcap b{font-size:15px;font-weight:600;letter-spacing:.2px;color:var(--on)}
 .lcap span{font-size:12px;line-height:17px;color:var(--on2);max-width:280px}
 .lcap.on b{color:var(--ac)}
+#htx{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;overflow-x:hidden}
+#htx[hidden]{display:none}
+#htx>div{flex:none;max-width:86%;padding:8px 12px;border-radius:14px;overflow-wrap:anywhere;background:rgba(127,127,127,.14)}
+#htx .hu{align-self:flex-end;color:var(--on2)}
+#htx .hv{align-self:flex-start;color:var(--on)}
+#ph.speaking #htx .hv:last-child{box-shadow:0 0 14px color-mix(in srgb,var(--ac) 70%,transparent)}
+#ph.speaking #orb{filter:drop-shadow(0 0 24px var(--ac))!important}
+#ph.speaking #edgefx{display:block!important;position:absolute!important;inset:0!important;z-index:25;pointer-events:none;filter:none!important;box-shadow:inset 0 0 44px 6px color-mix(in srgb,var(--ac) 75%,transparent)!important;animation:vglow 1.1s ease-in-out infinite alternate}
+@keyframes vglow{from{opacity:.45}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#ph.speaking #edgefx{animation:none}}
 </style></head><body>
 <div id="ph">
  <div id="banner">Browser preview · sample data. The real app talks to your phone.</div>
@@ -594,6 +604,7 @@ html.tint #bgfx,html.tint #edgefx,html.tint::before{filter:hue-rotate(var(--hue)
     <div class="wave" id="wv" style="visibility:hidden"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="mut" id="stat" style="text-align:center">Idle</div>
         <div id="lcap" class="lcap"><b>Live chat</b><span>Tap Start Live mode and talk to Vani. Your conversation appears in AI Chat.</span></div>
+            <div id="htx" aria-live="polite" hidden></div>
     <div class="inp" style="padding:0"><input id="hi" placeholder="Or type a command…" enterkeyhint="go"><button class="btn" data-a="go">Go</button></div>
     <button class="btn" id="livebtn" data-a="live" style="width:100%"><i data-ic="wave"></i> Start Live mode</button>
         <div class="mut" id="trig" style="display:none"></div>
@@ -1008,7 +1019,15 @@ function renderPick(q){q=q.toLowerCase();const l=pickList.filter(a=>!q||a.label.
   $('plist').innerHTML=l.map(a=>'<button class="pi" data-a="pickApp" data-p="'+esc(a.p)+'" data-l="'+esc(a.label)+'">'+appIcon(a.p)+'<span class="sp" style="min-width:0"><b>'+esc(a.label)+'</b><span class="mono" style="display:block">'+esc(a.p)+'</span></span></button>').join('')||'<div class="mut">'+(pickList.length?'No match.':'No installed apps were found. Check the build is the personal flavor, or type a full package name below.')+'</div>'}
 
 /* ---------- CHAT ---------- */
+function renderHtx(){
+  const el=$('htx');if(!el)return;
+  const l=(S.lchat||[]).filter(e=>e.kind==='you'||e.kind==='vani').slice(-4);
+  el.hidden=!(S.live&&l.length);
+  el.innerHTML=l.map(e=>'<div class="'+(e.kind==='you'?'hu':'hv')+'">'+esc(e.text)+'</div>').join('');
+  el.scrollTop=el.scrollHeight;
+}
 function renderChat(){
+  renderHtx();
   const box=$('msgs');let h='';const L=S.lchat||[];
   if(!L.length)h='<div class="mut" style="padding:0 2px">Talk or type. Vani answers, searches the web in your browser, runs your saved actions and learns new tasks while you do them. Typing starts Live automatically, with the microphone off until you tap the mic.</div>';
   L.forEach(e=>{
@@ -1233,9 +1252,20 @@ function renderLive(){
 async function loadSkills(){try{const l=(await native('liveSkills'))||[];S.learned=l;renderApps();const el=$('lskills');if(el)el.innerHTML=l.length?l.map(k=>'<div style="margin-bottom:8px"><b>'+esc(k.name)+'</b> <span class="chip g" style="font-size:10px">'+k.steps+' steps</span> <span class="mut">'+(k.runs?k.ok+'/'+k.runs+' ok · '+Math.round(k.avgMs/100)/10+'s avg':'not run yet')+(k.lastError?' · last error: '+esc(k.lastError):'')+'</span> <button class="chip" data-a="skillDel" data-id="'+k.id+'">Forget</button><div class="mut">'+esc((k.phrases||[]).slice(0,3).join(' · '))+'</div></div>').join(''):'Nothing learned yet. Finish a task in Live mode and Vani saves it.'}catch(e){}}
 ACT.skillDel=async d=>{try{await native('liveSkillDelete',{id:d.id})}catch(e){fail(e)}loadSkills()};
 async function loadLive(){try{S.ls=(await native('liveSessions'))||[]}catch(e){}renderLive();loadSkills()}
-EV.live=d=>{const was=S.live;S.live=!!d;renderLive();renderChat();renderSettings();if(was&&!S.live)loadLive()};
+let spT=0,spEnd=0;
+function setGlow(ms){clearTimeout(spT);spEnd=ms?Date.now()+ms:0;$('ph').classList.toggle('speaking',!!ms);if(ms)spT=setTimeout(()=>setGlow(0),ms)}
+function vaniGlow(d){
+  const v=l=>l.filter(e=>e.kind==='vani'),o=v(S.lchat||[]),n=v(d),last=d[d.length-1];
+  if(!S.live||(last&&last.kind==='you'))return setGlow(0);
+  if(!n.length)return;
+  const a=String(n[n.length-1].text),b=o.length?String(o[o.length-1].text):'';
+  if(n.length<=o.length&&a===b)return;
+  const c=n.length<=o.length&&a.startsWith(b)?a.length-b.length:a.length;
+  setGlow(Math.min(30000,Math.max(1200,Math.max(0,spEnd-Date.now())+c*65)));
+}
+EV.live=d=>{const was=S.live;S.live=!!d;if(!S.live)setGlow(0);renderLive();renderChat();renderSettings();if(was&&!S.live)loadLive()};
 EV.liveMic=d=>{S.liveMic=!!d;renderChat()};
-EV.liveChat=d=>{S.lchat=d||[];renderChat()};
+EV.liveChat=d=>{d=d||[];vaniGlow(d);S.lchat=d;renderChat()};
 EV.liveStatus=d=>{S.lstat=d||'';const w=$('lstat');if(w){w.hidden=!(S.live&&S.lstat);const t=$('lstxt');if(t)t.textContent=S.lstat}};
 ACT.live=async()=>{try{await native(S.live?'liveStop':'liveStart')}catch(e){fail(e)}};
 ACT.clearLive=async()=>{try{await native('clearLive')}catch(e){fail(e)}loadLive()};
