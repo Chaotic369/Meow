@@ -31,7 +31,14 @@ class VaniApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { settings.prefs.collect { latestPrefs = it } }
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+                    var wakeStarted = false
+                    settings.prefs.collect {
+                        latestPrefs = it
+                        // Keep Vani always listening (also with the screen off) when the wake word is enabled.
+                        if (it.wakeEnabled && !wakeStarted) { wakeStarted = true; runCatching { WakeControl.start(this@VaniApp, it.wakeEngine) } }
+                    }
+                }
         controller.onStatus = { overlay.showPill(it) }
     }
     companion object { fun get(c: Context) = c.applicationContext as VaniApp }

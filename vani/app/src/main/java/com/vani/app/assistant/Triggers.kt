@@ -82,6 +82,9 @@ class LiveService : Service() {
             .setContentText(if (local) "Listening on this phone (local mode). Tap to open." else "The microphone is streaming to Gemini. Tap to open.").setOngoing(true)
             .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)).build()
         startForeground(42, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+                // Wake the display for a few seconds so the Live orb and caption show on the lock screen.
+                @Suppress("DEPRECATION")
+                runCatching { getSystemService(android.os.PowerManager::class.java).newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP, "vani:wakescreen").acquire(5000L) }
         // Keep the CPU (and the socket + microphone) running while the screen is off, so Live mode keeps listening and acting.
         if (wake == null) wake = getSystemService(android.os.PowerManager::class.java).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "vani:live").apply { setReferenceCounted(false); acquire(4 * 60 * 60 * 1000L) }
         return START_NOT_STICKY
