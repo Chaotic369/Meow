@@ -63,8 +63,19 @@ class MainActivity : ComponentActivity() {
         }
         bridge = WebBridge(this)
         web.addJavascriptInterface(bridge, "VaniNative")
-        setContentView(web)
-        ViewCompat.setOnApplyWindowInsetsListener(web) { v, i ->
+        val bar = android.widget.TextView(this)
+        bar.text = "PATCH TOOL"
+        bar.gravity = 17
+        bar.setTextColor(Color.WHITE)
+        bar.setBackgroundColor(Color.rgb(0, 4, 50))
+        bar.setOnClickListener { startActivity(Intent(this, com.vani.app.selfpatch.DevPatchActivity::class.java)) }
+        val root = android.widget.LinearLayout(this)
+        root.orientation = android.widget.LinearLayout.VERTICAL
+        root.setBackgroundColor(bg)
+        root.addView(web, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(bar, android.widget.LinearLayout.LayoutParams(-1, (48 * resources.displayMetrics.density).toInt()))
+        setContentView(root)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, i ->
             val b = i.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
             v.setPadding(b.left, b.top, b.right, b.bottom); i
         }
