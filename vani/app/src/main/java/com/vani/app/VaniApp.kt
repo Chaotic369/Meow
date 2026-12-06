@@ -40,6 +40,7 @@ class VaniApp : Application() {
                     }
                 }
         controller.onStatus = { overlay.showPill(it) }
+        CoroutineScope(Dispatchers.IO).launch { runCatching { repo.installedLabels() } }
     }
     companion object { fun get(c: Context) = c.applicationContext as VaniApp }
 }

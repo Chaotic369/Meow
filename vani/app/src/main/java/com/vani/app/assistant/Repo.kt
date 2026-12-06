@@ -28,6 +28,23 @@ class Repo(private val ctx: Context, private val dao: VaniDao) {
         }.distinctBy { it.packageName }.sortedBy { it.label.lowercase() }
     }
 
+    @Volatile private var labelCache: List<InstalledApp>? = null
+    @Volatile private var labelCacheAt = 0L
+
+    /** Fast app list for name lookups: labels only (no icon loading), cached for 5 minutes. */
+    fun installedLabels(): List<InstalledApp> {
+        val cached = labelCache
+        if (cached != null && System.currentTimeMillis() - labelCacheAt < 300_000L) return cached
+        val pm = ctx.packageManager
+        val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val list = pm.queryIntentActivities(i, 0).map {
+            InstalledApp(it.activityInfo.packageName, it.loadLabel(pm).toString(), null)
+        }.distinctBy { it.packageName }.sortedBy { it.label.lowercase() }
+        labelCache = list
+        labelCacheAt = System.currentTimeMillis()
+        return list
+    }
+
     /** Icon from PackageManager; falls back to the default activity icon. */
     fun iconFor(pkg: String): Drawable? = runCatching { ctx.packageManager.getApplicationIcon(pkg) }.getOrNull() ?: ctx.packageManager.defaultActivityIcon
 

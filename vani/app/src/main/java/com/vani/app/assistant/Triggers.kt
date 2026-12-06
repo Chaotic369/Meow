@@ -537,7 +537,7 @@ When you finish a task, say so in one short sentence. If the user says stop or g
     private suspend fun resolvePackage(q: String): String? = withContext(Dispatchers.IO) {
         val ql = q.trim().lowercase()
         if (ql.isBlank()) return@withContext null
-        val l = app.repo.installedApps()
+        val l = app.repo.installedLabels()
         l.firstOrNull { it.packageName.equals(ql, true) }?.let { return@withContext it.packageName }
         l.firstOrNull { it.label.equals(ql, true) }?.let { return@withContext it.packageName }
         genericApps[ql]?.let { cat ->
