@@ -1270,7 +1270,8 @@ EV.liveChat=d=>{d=d||[];vaniGlow(d);S.lchat=d;renderChat()};
 EV.liveStatus=d=>{S.lstat=d||'';const w=$('lstat');if(w){w.hidden=!(S.live&&S.lstat);const t=$('lstxt');if(t)t.textContent=S.lstat}};
 ACT.live=async()=>{try{await native(S.live?'liveStop':'liveStart')}catch(e){fail(e)}};
 ACT.clearLive=async()=>{try{await native('clearLive')}catch(e){fail(e)}loadLive()};
-setInterval(()=>{if(S.live)loadLive()},3000);
+let polledAcc=null;
+setInterval(()=>{if(S.live){loadLive();native('prefs').then(p=>{const a=String((p&&p.accent)||'').toLowerCase();if(!a)return;if(polledAcc===null)polledAcc=ACCNOW;if(a!==polledAcc){polledAcc=a;if(a!==ACCNOW){S.prefs.accent=a;applyAccent(a);renderSettings()}}}).catch(()=>{})}},3000);
 loadLive();
 try{native('liveState').then(v=>{S.live=!!v;renderLive();renderChat()}).catch(()=>{})}catch(e){}
 try{native('liveChat').then(v=>{S.lchat=v||[];renderChat()}).catch(()=>{})}catch(e){}

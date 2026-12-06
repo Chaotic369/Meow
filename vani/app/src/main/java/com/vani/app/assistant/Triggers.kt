@@ -135,6 +135,7 @@ FAST CONTROLS (always use the direct tool, one call, never tap through Settings 
 - volume: system_action volume with "up", "down", "max", "min", a level "7", a percent "50%", or a stream prefix "music:50%", "ring:up", "alarm:30%", "notification:min", "call:5". "volume badhao/kam karo", "awaaz" = volume. mute: system_action mute on|off. media keys: system_action media play_pause|next|previous|stop.
 - notifications: "clear / hata do all notifications" = system_action clear_notifications (never tap the shade).
 - ringer: system_action ringer normal|vibrate|silent. do not disturb: system_action dnd on|off.
+- theme / accent colour of the Vani app and its overlay: set_theme_color with an English colour name (purple, blue, cyan, teal, green, gold, yellow, orange, red, pink, violet, indigo, sky, lime, magenta) or a hex code like #22D3EE; "default" restores purple. Use it whenever the user asks to change the theme or colour of the app. It returns a verified result text and no screen.
 - brightness: system_action brightness 0-100, up, down, max, min or auto ("roshni").
 - switches: system_action wifi | bluetooth | airplane | nfc | location | hotspot | battery_saver | dark_mode | rotation (auto|portrait|landscape|lock) with on|off|toggle.
 - time facts: system_action battery, time, date: read the result out loud. timer: system_action timer with seconds ("5 minutes" = 300). alarm: system_action alarm with HH:MM in 24 hour time ("7 pm" = 19:00). show_alarms and show_timers open the clock lists.
@@ -166,7 +167,7 @@ COMPOUND TASKS: one request can hold several steps. Do them all in one go, in or
 DONE MEANS VERIFIED: say a task is done only when the last tool result had ok=true and does not say NOT confirmed, and the attached screen (or the control tool's result text) shows the effect. Otherwise say plainly what you could not confirm and try another way; never say done, ho gaya or kar diya on a guess.
 When you finish a task, say so in one short sentence. If the user says stop or goodbye, call end_session."""
         /** Tools whose result is self-contained: no screen is read or sent after them (saves 0.5 - 2 s per command). */
-        private val CONTROL_ONLY = setOf("system_action", "call", "set_ask_before_send", "rename_skill", "save_skill", "task_start", "end_session", "device_state", "list_skills", "forget_skill")
+        private val CONTROL_ONLY = setOf("system_action", "call", "set_ask_before_send", "set_theme_color", "rename_skill", "save_skill", "task_start", "end_session", "device_state", "list_skills", "forget_skill")
         /** Tools after which the executor has already waited for the screen to settle, so one read is enough. */
         private val SETTLED = setOf("tap_node", "tap_element", "tap_coordinates", "type_text", "select_text", "clipboard", "press_key", "hold_element", "scroll", "pinch", "drag", "drag_node", "wait_until", "global_action", "launch_app")
         private val SCREEN_SYSTEM_KEYS = setOf("camera", "open_settings", "show_alarms", "show_timers", "dark_mode")
@@ -180,6 +181,22 @@ When you finish a task, say so in one short sentence. If the user says stop or g
                 "global_action" -> s("action").replace(' ', '_') !in SCREEN_FREE_GLOBAL
                 else -> name !in CONTROL_ONLY
             }
+        }
+
+        private val THEME_COLORS = mapOf(
+            "purple" to "#E879F9", "blue" to "#5B8CFF", "cyan" to "#22D3EE", "teal" to "#2DD4BF", "green" to "#4ADE80",
+            "gold" to "#FBBF24", "yellow" to "#FACC15", "orange" to "#FB923C", "red" to "#F87171", "pink" to "#F472B6",
+            "violet" to "#8B5CF6", "indigo" to "#6366F1", "sky" to "#38BDF8", "lime" to "#A3E635", "magenta" to "#D946EF",
+            "default" to "#E879F9", "reset" to "#E879F9"
+        )
+
+        /** Colour name or #RRGGBB to the accent hex the settings store accepts, or null when it is not understood. */
+        internal fun themeColorHex(q: String): String? {
+            val t = q.trim().lowercase()
+            if (t.isEmpty()) return null
+            THEME_COLORS[t]?.let { return it }
+            val h = t.removePrefix("#")
+            return if (Regex("[0-9a-f]{6}").matches(h)) "#" + h.uppercase() else null
         }
 
         /** Sending rule, from the "Ask before sending" setting. Added to the system prompt. */
@@ -385,6 +402,8 @@ When you finish a task, say so in one short sentence. If the user says stop or g
                 "contact" to "Name of the person as in contacts, or a saved alias", "text" to "The exact message to send", "confirmed" to "true only after the user said yes out loud. Needed only when the Ask before sending setting is on.", required = listOf("contact", "text")),
             decl("set_ask_before_send", "Turns the confirmation before sending messages and pictures on or off. Call it with off the moment the user says not to ask again (for example 'don't ask again', 'bina pooche karo'), and with on only if they ask to be asked.",
                 "value" to "on or off", required = listOf("value")),
+            decl("set_theme_color", "Changes the accent colour of the Vani app (orb, glow, buttons, toggles) and of the Live overlay. Use it when the user asks to change the theme or colour of the app. Pass an English colour name (purple, blue, cyan, teal, green, gold, yellow, orange, red, pink, violet, indigo, sky, lime, magenta) or a hex code like #22D3EE. Use \"default\" to restore purple.",
+                "color" to "Colour name or #RRGGBB hex code", required = listOf("color")),
             decl("search_screen", "Takes a screenshot, reads the text on it and searches the most useful words on Google in Chrome. Leave query empty to search what is on screen; pass query only when the user names the words.",
                 "query" to "Optional words to search instead of the screen text"),
         )
@@ -807,6 +826,13 @@ When you finish a task, say so in one short sentence. If the user says stop or g
                     policy = sendingPolicy(on)
                     desc = "Ask before sending: ${if (on) "on" else "off"}"
                     if (on) "I will ask before sending." else "Done. I will not ask before sending again."
+                }
+                "set_theme_color" -> {
+                    val hex = themeColorHex(s("color")) ?: throw StepFailure("I do not know the colour \"${s("color")}\". Use a name like purple, blue, cyan, teal, green, gold, orange, red, pink, or a hex code like #22D3EE.")
+                    desc = "Theme colour: ${s("color")}"
+                    app.settings.setAccent(hex)
+                    app.overlay.refreshAccent(hex)
+                    "Theme colour changed to $hex. The app and the overlay are updated."
                 }
                 "end_session" -> { desc = "End session"; scope.launch { delay(2500); finish(null) }; "Ending the session." }
                 else -> throw StepFailure("Unknown tool $name")
