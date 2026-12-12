@@ -576,107 +576,130 @@ html.tint #bgfx,html.tint #edgefx,html.tint::before{filter:hue-rotate(var(--hue)
 .cps{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(127,127,127,.5)}
 .cps:active{transform:none}
 .cpem{grid-column:1/-1;font-size:12px;opacity:.55}
-/* white minimalist static theme: zero animations, zero ambient glows, zero black hole */
+/* white minimalist static theme: refined hierarchy, organized buttons, crisp page switchers, zero animations */
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html::before,html::after,body::before,body::after,#edgefx,#bgfx{display:none!important;content:none!important;background:none!important;box-shadow:none!important;filter:none!important}
-:root,:root[data-theme=light],:root[data-theme=dark]{--bg:#ffffff;--sf:#ffffff;--card:#ffffff;--ctl:#f5f6f8;--ctl2:#ebedf2;--on:#141416;--on2:#6e717a;--on3:#9ca0aa;--line:#eceef2;--line2:#dcdfe6;--shell:#ffffff;--ac:#18181b;--ac-fg:#ffffff;--ac2:#f2f3f6;--pr:var(--ac);--red:var(--ac);--pu:var(--ac);--pu2:var(--ac2);--grn:#16a34a;--amb:#d97706;--bad:#dc2626}
+:root,:root[data-theme=light],:root[data-theme=dark]{--bg:#ffffff;--bg2:#f7f8fa;--sf:#ffffff;--card:#ffffff;--ctl:#f3f4f7;--ctl2:#e8eaef;--on:#141416;--on2:#686c75;--on3:#9aa0aa;--line:#eceef2;--line2:#dadde4;--shell:#ffffff;--ac:#18181b;--ac-fg:#ffffff;--ac2:#f2f3f6;--pr:var(--ac);--red:var(--ac);--pu:var(--ac);--pu2:var(--ac2);--grn:#16a34a;--amb:#d97706;--bad:#dc2626}
 html,body,html body #ph{background:var(--bg)!important;color:var(--on)!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13.5px;line-height:19px;-webkit-font-smoothing:antialiased}
 html body #ph .scr{background:var(--bg)!important;color:var(--on)!important;padding-top:0!important}
 html body #ph button:active,html body #ph .btn:active,html body #ph .chip:active{transform:none!important;filter:none!important}
 html body #ph .mut{color:var(--on2)!important;font-size:11.5px;line-height:16px}
 html body #ph .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--on2)}
-html body #ph h3{font-size:11px!important;font-weight:600!important;letter-spacing:.05em;text-transform:uppercase;color:var(--on2)!important;margin:4px 2px 2px!important}
+html body #ph h3{font-size:11px!important;font-weight:600!important;letter-spacing:.05em;text-transform:uppercase;color:var(--on2)!important;margin:6px 2px 2px!important}
 html body #ph .albl,html body #ph .pmh{font-size:10.5px!important;font-weight:600!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--on2)!important;-webkit-text-fill-color:var(--on2)!important;margin:6px 2px 2px!important}
-/* clean white top headers */
-html body #ph .bar{display:flex!important;align-items:center;gap:8px;min-height:46px;padding:max(env(safe-area-inset-top,0px) + 10px,12px) 16px 10px!important;background:#fff!important;border-bottom:1px solid var(--line)!important}
-html body #ph .bar h1{display:block!important;flex:1;min-width:0;font-size:17px!important;line-height:22px!important;font-weight:600!important;letter-spacing:-.01em;color:var(--on)!important}
+/* unified top headers */
+html body #ph .bar{display:flex!important;align-items:center;gap:10px;min-height:48px;padding:max(env(safe-area-inset-top,0px) + 10px,12px) 16px 10px!important;background:#fff!important;border-bottom:1px solid var(--line)!important}
+html body #ph .bar h1{display:block!important;flex:1;min-width:0;font-size:17px!important;line-height:22px!important;font-weight:650!important;letter-spacing:-.015em;color:var(--on)!important}
 html body #ph .bar h1::before{display:none!important}
 html body #ph .bar p{display:none!important}
-/* cards, buttons, chips, inputs */
-html body #ph .card,html body #ph .acard,html body #ph .propc,html body #ph .icn{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;padding:12px;gap:8px}
-html body #ph .btn{background:var(--on)!important;color:#fff!important;border:1px solid var(--on)!important;border-radius:10px!important;padding:9px 14px!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important}
-html body #ph .btn:active{opacity:.82}
+html body #ph .hsub{font-size:11.5px;color:var(--on2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+html body #ph .hbadge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--ctl);border:1px solid var(--line);font-size:11.5px;font-weight:500;color:var(--on2)}
+html body #ph .hbadge i{width:7px;height:7px;border-radius:50%;background:var(--on3);display:inline-block}
+html body #ph .hbadge.on{background:rgba(22,163,74,.1);border-color:rgba(22,163,74,.2);color:var(--grn)}
+html body #ph .hbadge.on i{background:var(--grn)}
+/* unified cards, buttons, chips, inputs */
+html body #ph .card,html body #ph .acard,html body #ph .propc,html body #ph .icn{background:#fff!important;border:1px solid var(--line)!important;border-radius:13px!important;box-shadow:none!important;padding:12px;gap:8px}
+html body #ph .btn{background:var(--on)!important;color:#fff!important;border:1px solid var(--on)!important;border-radius:11px!important;padding:10px 14px!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important;min-height:38px}
+html body #ph .btn:active{opacity:.84}
 html body #ph .btn.g{background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line)!important}
-html body #ph .btn.d{background:transparent!important;color:var(--bad)!important;border:1px solid transparent!important;padding:6px 10px!important;font-size:12px!important}
+html body #ph .btn.d{background:transparent!important;color:var(--bad)!important;border:1px solid transparent!important;padding:7px 10px!important;font-size:12px!important;min-height:32px}
 html body #ph .btn:disabled{opacity:.35!important}
-html body #ph .btn.dl{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 10px!important;line-height:1.2}
-html body #ph .btn.dl>span{display:inline-flex;align-items:center;justify-content:center;gap:5px}
-html body #ph .btn.dl small{display:block;font-size:10px;font-weight:400;opacity:.72}
-html body #ph .chip{background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line)!important;border-radius:999px!important;padding:5px 11px!important;font-size:12px!important;font-weight:500!important;box-shadow:none!important}
+html body #ph .chip{background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line)!important;border-radius:999px!important;padding:5px 11px!important;font-size:12px!important;font-weight:500!important;box-shadow:none!important;min-height:30px}
 html body #ph .chip.p{background:var(--on)!important;color:#fff!important;border-color:var(--on)!important;font-weight:600!important}
 html body #ph .chip.g{background:var(--ctl)!important;color:var(--on2)!important}
 html body #ph .chip:active{background:var(--ctl2)!important}
-html body #ph .f,html body #ph select.f,html body #ph textarea.f{background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line)!important;border-radius:9px!important;padding:8px 11px!important;font-size:13px!important;box-shadow:none!important}
+html body #ph .chip.icbtn{width:30px;height:30px;padding:0!important;border-radius:50%!important;justify-content:center}
+html body #ph .f,html body #ph select.f,html body #ph textarea.f{background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line)!important;border-radius:10px!important;padding:9px 12px!important;font-size:13px!important;box-shadow:none!important}
 html body #ph .f:focus,html body #ph textarea.f:focus{border-color:var(--on)!important;background:#fff!important}
 html body #ph input::placeholder,html body #ph textarea::placeholder{color:var(--on3)!important;font-size:12.5px!important}
-/* compact bottom navigation */
-html body #ph nav,html body #ph #nv{height:56px!important;background:#fff!important;border-top:1px solid var(--line)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html body #ph #nv button{position:relative;gap:2px;font-size:10.5px;font-weight:500;color:var(--on3)!important}
+/* upgraded bottom page switcher */
+html body #ph nav,html body #ph #nv{height:62px!important;padding:4px 8px env(safe-area-inset-bottom,0px)!important;background:#fff!important;border-top:1px solid var(--line)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;gap:4px}
+html body #ph #nv button{position:relative;gap:3px;font-size:10.5px;font-weight:500;color:var(--on2)!important;border-radius:12px;padding:4px 0}
+html body #ph #nv button .ni{display:inline-flex;align-items:center;justify-content:center;width:44px;height:28px;border-radius:999px;background:transparent}
+html body #ph #nv button b{display:inline-flex;align-items:center;justify-content:center;line-height:1}
 html body #ph #nv button b svg.i{width:19px;height:19px;stroke-width:1.75}
-html body #ph #nv button.on{color:var(--on)!important;font-weight:600}
+html body #ph #nv button.on{color:var(--on)!important;font-weight:650}
+html body #ph #nv button.on .ni{background:var(--ctl)!important}
 html body #ph #nv button.on *{color:var(--on)!important;stroke:var(--on)!important}
-html body #ph #nv button.on b{transform:none!important}
-html body #ph #nv button.on::before{content:"";position:absolute;top:0;left:50%;width:20px;height:2px;margin-left:-10px;border-radius:2px;background:var(--on)!important}
-/* home screen */
-html body #ph #home .body{padding:14px 16px 20px!important;gap:12px!important;justify-content:flex-start}
-html body #ph #home .orbw{padding:7vh 0 0!important}
-html body #ph #home #orb{width:104px!important;height:104px!important;border-radius:50%!important;background:#fff!important;border:1.5px solid var(--line2)!important;color:var(--on)!important;display:grid!important;place-items:center!important;box-shadow:0 4px 16px rgba(0,0,0,.04)!important;filter:none!important}
+html body #ph #nv button.on::before{display:none!important}
+/* organized minimalist homepage */
+html body #ph #home .body{padding:14px 16px 20px!important;gap:14px!important;justify-content:flex-start}
+html body #ph #home .hero{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:7vh 0 2vh}
+html body #ph #home .orbw{padding:0!important}
+html body #ph #home #orb{width:112px!important;height:112px!important;border-radius:50%!important;background:#fff!important;border:1.5px solid var(--line2)!important;color:var(--on)!important;display:grid!important;place-items:center!important;box-shadow:0 0 0 8px var(--bg2),0 0 0 9px var(--line)!important;filter:none!important}
+html body #ph #home #orb:active{background:var(--ctl)!important}
 html body #ph #home #orb i{width:48px;height:48px;display:grid;place-items:center;background:transparent!important}
-html body #ph #home #orb i svg.i{width:26px;height:26px;stroke-width:1.75}
-html body #ph #home #orb.live,html body #ph.liveon #home #orb{border-color:var(--ac)!important;color:var(--ac)!important;background:color-mix(in srgb,var(--ac) 7%,#fff)!important}
+html body #ph #home #orb i svg.i{width:28px;height:28px;stroke-width:1.75}
+html body #ph #home #orb.live,html body #ph.liveon #home #orb{border-color:var(--ac)!important;color:var(--ac)!important;background:color-mix(in srgb,var(--ac) 6%,#fff)!important;box-shadow:0 0 0 8px color-mix(in srgb,var(--ac) 8%,#fff),0 0 0 9px color-mix(in srgb,var(--ac) 22%,#fff)!important}
 html body #ph.speaking #home #orb{border-width:2px!important;border-color:var(--ac)!important;color:var(--ac)!important}
-html body #ph #home #stat{display:block!important;font-size:12px!important;color:var(--on2)!important;min-height:16px;margin-top:-2px}
+html body #ph #home #stat{display:block!important;font-size:12.5px!important;font-weight:500;color:var(--on2)!important;min-height:18px;margin-top:6px}
 html body #ph #home #lcap,html body #ph #home .lcap{display:none!important}
-html body #ph #home #htx{min-height:40px;padding:0 10px}
-html body #ph #home #htx .cap{font-size:15px;line-height:1.4;font-weight:400;text-shadow:none!important}
+html body #ph #home #htx{min-height:36px;padding:0 12px}
+html body #ph #home #htx .cap{font-size:15px;line-height:1.4;font-weight:450;text-shadow:none!important}
 html body #ph #home #htx .cap.hu{color:var(--on2)}
 html body #ph #home #htx .cap.hv{color:var(--on)}
-html body #ph #home #livebtn{width:100%;height:42px;background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line2)!important;border-radius:10px!important;font-size:13px!important;font-weight:600!important;padding:0 14px!important}
-html body #ph.liveon #home #livebtn{border-color:var(--ac)!important;color:var(--ac-fg)!important;background:var(--ac)!important}
-html body #ph #home .card{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:12px!important;margin:0!important}
+html body #ph #home .hdock{display:flex;flex-direction:column;gap:8px;width:100%}
+html body #ph #home #livebtn{width:100%;height:46px;background:var(--on)!important;color:#fff!important;border:1px solid var(--on)!important;border-radius:12px!important;font-size:13.5px!important;font-weight:600!important;padding:0 16px!important}
+html body #ph #home #livebtn svg.i{width:16px;height:16px}
+html body #ph.liveon #home #livebtn{background:rgba(220,38,38,.08)!important;color:var(--bad)!important;border-color:rgba(220,38,38,.25)!important}
+html body #ph #home .hquick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body #ph #home .hqbtn{display:flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 12px;border-radius:11px;background:var(--ctl);border:1px solid var(--line);color:var(--on);font-size:12.5px;font-weight:500}
+html body #ph #home .hqbtn:active{background:var(--ctl2)}
+html body #ph #home .hqbtn svg.i{width:15px;height:15px;color:var(--on2)}
+html body #ph #home .card{background:#fff!important;border:1px solid var(--line)!important;border-radius:13px!important;padding:12px!important;margin:0!important}
 html body #ph #home .card>*+*{border-top:0;padding-top:0;margin-top:0}
-/* actions & controls screen */
-html body #ph #acts{overflow-y:auto;overflow-x:hidden}
-html body #ph #actTabs{margin:10px 16px 8px!important;padding:3px!important;gap:3px!important;background:var(--ctl)!important;border:1px solid var(--line)!important;border-radius:10px!important;display:flex}
-html body #ph #actTabs .chip{flex:1;padding:6px 8px!important;border-radius:7px!important;background:transparent!important;border:0!important;color:var(--on2)!important;font-size:12.5px!important;font-weight:500!important;box-shadow:none!important}
-html body #ph #actTabs .chip.p{background:#fff!important;color:var(--on)!important;font-weight:600!important;box-shadow:0 1px 3px rgba(0,0,0,.06)!important}
-html body #ph #acts #aq{display:block;width:calc(100% - 32px)!important;margin:0 16px 8px!important;padding:8px 12px!important;border-radius:9px!important;background:var(--ctl)!important;border:1px solid var(--line)!important;color:var(--on)!important;font-size:13px!important}
-html body #ph #acts #apps{padding:0 16px 6px!important;gap:6px!important}
+/* actions & controls screen + refined segmented switcher */
+html body #ph #acts{overflow-y:auto;overflow-x:hidden;background:var(--bg2)!important}
+html body #ph #actTabs{margin:10px 16px 10px!important;padding:3px!important;gap:3px!important;background:var(--ctl2)!important;border:0!important;border-radius:11px!important;display:flex}
+html body #ph #actTabs .chip{flex:1;height:34px;min-height:34px;padding:0 10px!important;border-radius:8px!important;background:transparent!important;border:0!important;color:var(--on2)!important;font-size:12.5px!important;font-weight:500!important;box-shadow:none!important;gap:6px}
+html body #ph #actTabs .chip svg.i{width:14px;height:14px}
+html body #ph #actTabs .chip.p{background:#fff!important;color:var(--on)!important;font-weight:600!important;box-shadow:0 1px 3px rgba(0,0,0,.08)!important}
+html body #ph #acts #aq{display:block;width:calc(100% - 32px)!important;margin:0 16px 10px!important;padding:9px 12px!important;border-radius:10px!important;background:#fff!important;border:1px solid var(--line)!important;color:var(--on)!important;font-size:13px!important}
+html body #ph #acts #apps{padding:0 16px 6px!important;gap:8px!important}
 html body #ph #acts .acard{padding:0!important;gap:0!important;overflow:hidden}
-html body #ph #acts .ahead{padding:9px 12px!important;gap:10px!important;background:transparent!important}
-html body #ph #acts .ahead b{font-size:13.5px!important;font-weight:500!important;color:var(--on)!important}
+html body #ph #acts .ahead{padding:10px 12px!important;gap:10px!important;background:transparent!important}
+html body #ph #acts .ahead b{font-size:13.5px!important;font-weight:550!important;color:var(--on)!important}
 html body #ph #acts .ahead .mono{font-size:10.5px!important;color:var(--on2)!important}
-html body #ph #acts .appic{width:32px!important;height:32px!important;border-radius:8px!important;background:var(--ctl)!important;overflow:hidden!important}
-html body #ph #acts .appic svg.i{width:16px!important;height:16px!important;color:var(--on2)!important}
-html body #ph #acts .ahead .cnt{min-width:24px;padding:2px 7px!important;font-size:11px!important;font-weight:600!important;background:var(--ctl)!important;color:var(--on2)!important;border:0!important}
-html body #ph #acts .abody{padding:10px 12px 12px!important;gap:8px!important;border-top:1px solid var(--line)}
+html body #ph #acts .appic{width:34px!important;height:34px!important;border-radius:9px!important;background:var(--ctl)!important;overflow:hidden!important}
+html body #ph #acts .appic svg.i{width:17px!important;height:17px!important;color:var(--on2)!important}
+html body #ph #acts .ahead .cnt{min-width:24px;min-height:22px;padding:2px 7px!important;font-size:11px!important;font-weight:600!important;background:var(--ctl)!important;color:var(--on2)!important;border:0!important}
+html body #ph #acts .abody{padding:10px 12px 12px!important;gap:10px!important;border-top:1px solid var(--line);background:#fcfcfd}
 html body #ph #acts .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}
-html body #ph #acts .agrid .chip{justify-content:flex-start;text-align:left;white-space:normal;border-radius:9px!important;padding:8px 10px!important;min-height:36px;background:var(--ctl)!important;border:1px solid var(--line)!important}
-html body #ph #acts .agrid .chip svg.i{color:var(--on2)!important;width:12px!important;height:12px!important}
-html body #ph #acts .pi{display:flex;align-items:center;gap:10px;padding:8px 10px!important;border-radius:10px!important;background:#fff!important;border:1px solid var(--line)!important;width:100%}
-html body #ph #acts .acx{padding:6px 16px 20px!important;gap:8px!important}
-html body #ph #acts .acx .card.hist{padding:10px 12px!important;font-size:12.5px!important;gap:6px!important}
-html body #ph #ctlPg{padding:0 16px 20px!important;gap:8px!important}
-html body #ph #ctlPg .icq{padding:0}
-html body #ph #ctlPg .icq .f{width:100%;background:var(--ctl)!important}
-html body #ph #insL{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important;overflow:hidden}
+html body #ph #acts .agrid .chip{justify-content:flex-start;text-align:left;white-space:normal;border-radius:10px!important;padding:8px 10px!important;min-height:38px;background:#fff!important;border:1px solid var(--line)!important}
+html body #ph #acts .agrid .chip svg.i{color:var(--on2)!important;width:13px!important;height:13px!important}
+html body #ph #acts .actgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+html body #ph #acts .acttile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 6px;border-radius:10px;background:#fff;border:1px solid var(--line);color:var(--on);font-size:12px;font-weight:600;text-align:center}
+html body #ph #acts .acttile:active{background:var(--ctl)}
+html body #ph #acts .acttile svg.i{width:16px;height:16px;color:var(--on)}
+html body #ph #acts .acttile small{font-size:10px;font-weight:400;color:var(--on2);line-height:13px}
+html body #ph #acts .acttile.pri{background:var(--on);border-color:var(--on);color:#fff}
+html body #ph #acts .acttile.pri svg.i{color:#fff}
+html body #ph #acts .acttile.pri small{color:rgba(255,255,255,.72)}
+html body #ph #acts .pi{display:flex;align-items:center;gap:10px;padding:9px 11px!important;border-radius:11px!important;background:#fff!important;border:1px solid var(--line)!important;width:100%}
+html body #ph #acts .acx{padding:6px 16px 24px!important;gap:8px!important}
+html body #ph #acts .acx .card.hist{padding:11px 12px!important;font-size:12.5px!important;gap:6px!important}
+html body #ph #ctlPg{padding:0 16px 24px!important;gap:10px!important}
+html body #ph .ctltop{display:flex;gap:8px;align-items:center}
+html body #ph .ctltop .f{flex:1;min-width:0;background:#fff!important}
+html body #ph .ctltop .btn{height:38px;padding:0 13px!important;flex:none}
+html body #ph #insL{background:#fff!important;border:1px solid var(--line)!important;border-radius:13px!important;overflow:hidden}
 html body #ph .icr{background:#fff!important;border-bottom:1px solid var(--line)!important;padding:0 12px!important}
 html body #ph .icr:last-child{border-bottom:0!important}
 html body #ph .icr.open{background:#fafbfc!important}
-html body #ph .ich{display:flex;align-items:center;gap:8px;min-height:38px;padding:5px 0;font-size:12.5px;cursor:pointer}
-html body #ph .ich b{font-weight:500;color:var(--on);white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+html body #ph .ich{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 0;font-size:13px;cursor:pointer}
+html body #ph .ich b{font-weight:550;color:var(--on);white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
 html body #ph .icr.off .ich b{color:var(--on3)}
-html body #ph .ich>.sp{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--on2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html body #ph .ich .chip{padding:3px 9px!important;font-size:10.5px!important;border-radius:999px!important;background:var(--ctl)!important;color:var(--on2)!important;border:1px solid var(--line)!important}
+html body #ph .ich>.sp{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--on2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #ph .ich .chip{min-height:24px;padding:2px 9px!important;font-size:11px!important;border-radius:999px!important;background:var(--ctl)!important;color:var(--on2)!important;border:1px solid var(--line)!important}
 html body #ph .ich .chip.p{background:rgba(22,163,74,.12)!important;color:var(--grn)!important;border-color:transparent!important}
-html body #ph .icb{display:flex;flex-direction:column;gap:7px;padding:4px 0 10px}
+html body #ph .icb{display:flex;flex-direction:column;gap:8px;padding:4px 0 12px}
 html body #ph .icw{display:flex;flex-wrap:wrap;gap:5px}
-html body #ph .icw .chip{padding:3px 9px!important;font-size:11px!important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+html body #ph .icw .chip{min-height:26px;padding:3px 9px!important;font-size:11px!important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 html body #ph .icx{background:none;border:0;color:var(--on2);margin-left:3px;padding:0 2px;font-size:12px}
 /* chat screen */
-html body #ph #cclr{padding:4px 10px!important;font-size:11.5px!important;background:var(--ctl)!important;color:var(--on2)!important}
-html body #ph #msgs{gap:8px!important;padding:10px 14px 10px!important}
-html body #ph #msgs .m{max-width:84%!important;padding:9px 12px!important;border-radius:12px!important;font-size:13.5px!important;line-height:19px!important;box-shadow:none!important}
+html body #ph #cclr{min-height:28px;padding:4px 10px!important;font-size:11.5px!important;background:var(--ctl)!important;color:var(--on2)!important}
+html body #ph #msgs{gap:8px!important;padding:12px 14px 10px!important}
+html body #ph #msgs .m{max-width:84%!important;padding:9px 13px!important;border-radius:14px!important;font-size:13.5px!important;line-height:19px!important;box-shadow:none!important}
 html body #ph #msgs .m::after{display:none!important}
 html body #ph #msgs .m.u{align-self:flex-end;background:var(--on)!important;color:#fff!important;border:0!important;border-bottom-right-radius:4px!important}
 html body #ph #msgs .m.a{align-self:flex-start;background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line)!important;border-bottom-left-radius:4px!important}
@@ -685,38 +708,42 @@ html body #ph #msgs pre{background:#eef0f4!important;color:#141416!important;bor
 html body #ph #msgs .typing i{width:5px;height:5px;background:var(--on2)!important;opacity:.65}
 html body #ph #msgs .typing i:nth-child(2){opacity:.45}
 html body #ph #msgs .typing i:nth-child(3){opacity:.25}
-html body #ph #lstat{margin:4px 14px!important;padding:7px 11px!important;border-radius:9px!important;background:var(--ctl)!important;border:1px solid var(--line)!important;color:var(--on2)!important;font-size:12px}
+html body #ph #lstat{margin:4px 14px!important;padding:7px 11px!important;border-radius:10px!important;background:var(--ctl)!important;border:1px solid var(--line)!important;color:var(--on2)!important;font-size:12px}
 html body #ph #lstat .bar{flex:0 0 7px;height:7px;border-radius:50%;background:var(--ac)!important;overflow:hidden;border:0!important;padding:0!important;min-height:0!important}
 html body #ph #lstat .bar:after{display:none!important}
 html body #ph #chat>.chips{gap:6px!important;padding:4px 14px 4px!important}
-html body #ph #chat>.chips .chip{background:#fff!important;color:var(--on2)!important;border:1px solid var(--line)!important;padding:5px 10px!important;font-size:11.5px!important}
-html body #ph #chat .inp{display:flex!important;align-items:center!important;gap:6px!important;margin:6px 14px 12px!important;padding:4px!important;background:var(--ctl)!important;border:1px solid var(--line2)!important;border-radius:12px!important;box-shadow:none!important}
+html body #ph #chat>.chips .chip{background:#fff!important;color:var(--on2)!important;border:1px solid var(--line)!important;min-height:28px;padding:4px 10px!important;font-size:11.5px!important}
+html body #ph #chat .inp{display:flex!important;align-items:center!important;gap:6px!important;margin:6px 14px 12px!important;padding:4px!important;background:var(--ctl)!important;border:1px solid var(--line2)!important;border-radius:14px!important;box-shadow:none!important}
 html body #ph #chat .inp:focus-within{border-color:var(--on)!important;background:#fff!important}
 html body #ph #chat .inp input{flex:1;min-width:0;height:36px;padding:0 6px!important;background:transparent!important;color:var(--on)!important;font-size:14px!important}
-html body #ph #chat .inp button{width:34px!important;height:34px!important;border-radius:9px!important;padding:0!important;flex:none;box-shadow:none!important}
+html body #ph #chat .inp button{width:36px!important;height:36px!important;min-height:36px!important;border-radius:10px!important;padding:0!important;flex:none;box-shadow:none!important}
 html body #ph #chat .inp #cmic{background:#fff!important;color:var(--on)!important;border:1px solid var(--line)!important}
 html body #ph #chat .inp #cmic svg.i{color:var(--on)!important;stroke:var(--on)!important}
 html body #ph #chat .inp button[data-a="chatSend"]{background:var(--on)!important;color:#fff!important;border:0!important}
 html body #ph #chat .inp button[data-a="chatSend"] svg.i{color:#fff!important;stroke:#fff!important}
-/* clean compact grouped Settings (Dribbble / Pinterest style) */
-html body #ph #set .body{padding:6px 0 24px!important;gap:14px!important;background:#fff!important}
-html body #ph .sgrp{display:flex;flex-direction:column}
-html body #ph .sgrph{padding:6px 16px 6px;font-size:11.5px;font-weight:600;color:var(--on2);letter-spacing:.01em}
-html body #ph .slist{display:flex;flex-direction:column;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
+/* clean compact grouped Settings with search */
+html body #ph #set{background:var(--bg2)!important}
+html body #ph .sswrap{display:flex;align-items:center;gap:8px;margin:10px 14px 4px;padding:0 11px;height:38px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+html body #ph .sswrap svg.i{width:15px;height:15px;color:var(--on3);flex:none}
+html body #ph .sswrap input{flex:1;min-width:0;height:100%;font-size:13px;color:var(--on);background:transparent}
+html body #ph #set .body{padding:6px 14px 26px!important;gap:14px!important;background:var(--bg2)!important}
+html body #ph .sgrp{display:flex;flex-direction:column;gap:5px}
+html body #ph .sgrph{padding:2px 4px;font-size:11px;font-weight:600;color:var(--on2);letter-spacing:.04em;text-transform:uppercase}
+html body #ph .slist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden}
 html body #ph #set .card.acc{background:#fff!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;gap:0!important;margin:0!important;overflow:hidden}
 html body #ph #set .card.acc:last-child{border-bottom:0!important}
-html body #ph #set .acch{display:flex;align-items:center;gap:11px!important;min-height:44px;padding:10px 16px!important;width:100%;text-align:left;background:#fff!important}
+html body #ph #set .acch{display:flex;align-items:center;gap:11px!important;min-height:46px;padding:9px 13px!important;width:100%;text-align:left;background:#fff!important}
 html body #ph #set .acch:active{background:var(--ctl)!important}
-html body #ph #set#set .acci{width:22px!important;height:22px!important;border-radius:0!important;background:transparent!important;color:#3f424a!important;-webkit-text-fill-color:#3f424a!important;display:inline-flex;align-items:center;justify-content:center;flex:none}
-html body #ph #set#set .acci svg.i{width:17px!important;height:17px!important;stroke-width:1.75;color:#3f424a!important;stroke:#3f424a!important}
+html body #ph #set#set .acci{width:28px!important;height:28px!important;border-radius:8px!important;background:var(--ctl)!important;color:#3a3d45!important;-webkit-text-fill-color:#3a3d45!important;display:inline-flex;align-items:center;justify-content:center;flex:none}
+html body #ph #set#set .acci svg.i{width:15px!important;height:15px!important;stroke-width:1.75;color:#3a3d45!important;stroke:#3a3d45!important}
 html body #ph #set#set .acch b{flex:1;min-width:0;font-size:13.5px!important;font-weight:500!important;color:var(--on)!important;-webkit-text-fill-color:var(--on)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body #ph #set#set .accv{display:inline-flex;align-items:center;gap:6px;max-width:44%;font-size:12px;color:var(--on2)!important;-webkit-text-fill-color:var(--on2)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+html body #ph #set#set .accv{display:inline-flex;align-items:center;gap:6px;max-width:42%;font-size:12px;color:var(--on2)!important;-webkit-text-fill-color:var(--on2)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 html body #ph .sdot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none;display:inline-block}
 html body #ph #set#set .accc{display:inline-flex;color:var(--on3)!important;-webkit-text-fill-color:var(--on3)!important;transform:rotate(-90deg)}
 html body #ph #set#set .acc.open .accc{transform:rotate(0deg)}
-html body #ph #set#set .accc svg.i{width:16px!important;height:16px!important;color:var(--on3)!important;stroke:var(--on3)!important}
-html body #ph #set .accb{gap:9px!important;padding:10px 16px 14px 16px!important;background:#fafbfc!important;border-top:1px solid var(--line)}
-html body #ph #set .accb>.row{min-height:32px;gap:10px}
+html body #ph #set#set .accc svg.i{width:15px!important;height:15px!important;color:var(--on3)!important;stroke:var(--on3)!important}
+html body #ph #set .accb{gap:10px!important;padding:12px 13px 14px!important;background:#fafbfc!important;border-top:1px solid var(--line)}
+html body #ph #set .accb>.row{min-height:34px;gap:10px}
 html body #ph #set#set .accb .sp{font-size:13px;color:var(--on)!important;-webkit-text-fill-color:var(--on)!important}
 html body #ph #set#set .chip.p,html body #ph #set#set .btn.p{background:var(--on)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:var(--on)!important}
 html body #ph #set#set .accpb{background:var(--ac)!important;color:var(--ac-fg,#fff)!important;-webkit-text-fill-color:var(--ac-fg,#fff)!important}
@@ -771,57 +798,68 @@ html body #ph #toast{background:var(--on)!important;color:#fff!important;border:
 </style></head><body>
 <div id="ph">
  <div id="banner">Browser preview · sample data. The real app talks to your phone.</div>
-  <div id="edgefx" aria-hidden="true"></div>
+ <div id="edgefx" aria-hidden="true"></div>
  <main>
   <section class="scr on" id="home">
-   <div class="bar"><h1>Vani</h1><p>Say “Vani”, or use a trigger below</p></div>
+   <div class="bar"><h1>Vani</h1><span id="hbadge" class="hbadge"><i></i><span>Ready</span></span></div>
    <div class="body">
-    <div class="orbw"><button id="orb" data-a="mic" aria-label="Talk to Vani"><i data-ic="mic"></i></button></div>
-    <div class="wave" id="wv" style="visibility:hidden"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="mut" id="stat" style="text-align:center">Idle</div>
-        <div id="lcap" class="lcap"><b>Live chat</b><span>Tap Start Live mode and talk to Vani. Your conversation appears in AI Chat.</span></div>
-            <div id="htx" aria-live="polite" hidden></div>
+    <div class="hero">
+     <div class="orbw"><button id="orb" data-a="mic" aria-label="Talk to Vani"><i data-ic="mic"></i></button></div>
+     <div class="wave" id="wv" style="visibility:hidden"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+     <div class="mut" id="stat" style="text-align:center">Tap mic to speak</div>
+     <div id="lcap" class="lcap"><b>Live chat</b><span>Tap Start Live mode and talk to Vani. Your conversation appears in AI Chat.</span></div>
+     <div id="htx" aria-live="polite" hidden></div>
+    </div>
     <div class="inp" style="padding:0"><input id="hi" placeholder="Or type a command…" enterkeyhint="go"><button class="btn" data-a="go">Go</button></div>
-    <button class="btn" id="livebtn" data-a="live" style="width:100%"><i data-ic="wave"></i> Start Live mode</button>
-        <div class="mut" id="trig" style="display:none"></div>
-    <div id="dyn" style="display:flex;flex-direction:column;gap:12px"></div>
-    
-        
+    <div class="hdock">
+     <button class="btn" id="livebtn" data-a="live"><i data-ic="wave"></i> Start Live mode</button>
+     <div class="hquick">
+      <button class="hqbtn" data-a="jumpCtl"><i data-ic="zap"></i><span>Voice controls</span></button>
+      <button class="hqbtn" data-a="jumpChat"><i data-ic="chat"></i><span>AI Chat</span></button>
+     </div>
+    </div>
+    <div class="mut" id="trig" style="display:none"></div>
+    <div id="dyn" style="display:flex;flex-direction:column;gap:10px"></div>
    </div>
   </section>
   <section class="scr" id="acts">
-   <div class="bar"><h1>Apps &amp; Actions</h1></div>
-   <div id="actTabs"><button class="chip p" data-a="actTab" data-id="tasks">Tasks</button><button class="chip" data-a="actTab" data-id="ctl">Controls</button></div>
+   <div class="bar"><h1>Actions</h1><button class="chip" data-a="pick"><i data-ic="plus"></i> Add app</button></div>
+   <div id="actTabs"><button class="chip p" data-a="actTab" data-id="tasks"><i data-ic="grid"></i> Tasks</button><button class="chip" data-a="actTab" data-id="ctl"><i data-ic="zap"></i> Controls</button></div>
    <div id="ctlPg" hidden></div>
    <div id="tasksPg">
-   <input id="aq" type="search" placeholder="Search app, package or action" data-in="aq">
-   <div class="body" id="apps" style="padding-top:10px"></div>
-   <div style="padding:8px 16px"><button class="btn dl" style="width:100%" data-a="pick"><span><i data-ic="plus"></i> Add app</span><small>Pick from installed apps</small></button></div>
-      <div class="acx">
-       <h3>Recent</h3><div id="hist" class="card hist mut">No runs yet.</div>
-       <h3>Learned skills</h3><div id="lskills" class="card hist mut">Nothing learned yet. Finish a task in Live mode and Vani saves it.</div>
-           <div class="row"><h3>Live sessions</h3><span class="sp"></span><button class="chip" data-a="clearLive">Clear</button></div><div id="lsess" class="card hist mut">No live sessions yet.</div>
-      </div>
+    <input id="aq" type="search" placeholder="Search apps or tasks…" data-in="aq">
+    <div class="body" id="apps" style="padding-top:2px"></div>
+    <div class="acx">
+     <h3>Recent</h3><div id="hist" class="card hist mut">No runs yet.</div>
+     <h3>Learned skills</h3><div id="lskills" class="card hist mut">Nothing learned yet. Finish a task in Live mode and Vani saves it.</div>
+     <div class="row"><h3>Live sessions</h3><span class="sp"></span><button class="chip" data-a="clearLive">Clear</button></div><div id="lsess" class="card hist mut">No live sessions yet.</div>
+    </div>
    </div>
   </section>
   <section class="scr" id="chat">
-   <div class="bar" style="position:relative"><h1>Vani Live</h1><button id="cclr" class="chip" data-a="chatClear"><i data-ic="trash"></i> Clear</button></div>
+   <div class="bar"><h1>AI Chat</h1><span id="chsub" class="hsub"></span><button id="cclr" class="chip" data-a="chatClear"><i data-ic="trash"></i> Clear</button></div>
    <div id="msgs" aria-live="polite"></div>
-   <div class="chips" style="padding:6px 16px">
-    <button class="chip" data-a="sug" data-t="Search the web for the weather today">Search the web</button>
-    <button class="chip" data-a="sug" data-t="Teach me a new task: message someone on WhatsApp">Teach a task</button>
-    <button class="chip" data-a="sug" data-t="Save this as an action">Save as action</button>
+   <div class="chips" style="padding:6px 14px">
+    <button class="chip" data-a="sug" data-t="Search the web for the weather today">Search web</button>
+    <button class="chip" data-a="sug" data-t="Teach me a new task: message someone on WhatsApp">Teach task</button>
+    <button class="chip" data-a="sug" data-t="Save this as an action">Save action</button>
     <button class="chip" data-a="sug" data-t="What did I do earlier?">Earlier tasks</button>
    </div>
    <div id="lstat" class="workbar" hidden role="status" aria-live="polite"><span class="bar" aria-hidden="true"></span><span id="lstxt"></span></div>
-   <div class="inp"><button class="btn g" id="cmic" data-a="chatMic" aria-label="Microphone"><i data-ic="mic"></i></button><input id="ci" placeholder="Type to Vani, or tap the mic…" aria-label="Message Vani" enterkeyhint="send"><button class="btn" data-a="chatSend" aria-label="Send"><i data-ic="send"></i></button></div>
+   <div class="inp"><button class="btn g" id="cmic" data-a="chatMic" aria-label="Microphone"><i data-ic="mic"></i></button><input id="ci" placeholder="Message Vani or tap mic…" aria-label="Message Vani" enterkeyhint="send"><button class="btn" data-a="chatSend" aria-label="Send"><i data-ic="send"></i></button></div>
   </section>
   <section class="scr" id="set">
-   <div class="bar"><h1>Settings</h1></div>
+   <div class="bar"><h1>Settings</h1><button class="chip" id="setFold" data-a="setFold" hidden>Collapse</button></div>
+   <div class="sswrap"><i data-ic="search"></i><input id="setq" type="search" data-in="setq" placeholder="Search settings…" aria-label="Search settings"></div>
    <div class="body" id="setb"></div>
   </section>
  </main>
- <nav id="nv"><button class="on" data-t="home"><b data-ic="home"></b>Home</button><button data-t="acts"><b data-ic="grid"></b>Actions</button><button data-t="chat"><b data-ic="spark"></b>AI Chat</button><button data-t="set"><b data-ic="sliders"></b>Settings</button></nav>
+ <nav id="nv">
+  <button class="on" data-t="home"><span class="ni"><b data-ic="home"></b></span><span>Home</span></button>
+  <button data-t="acts"><span class="ni"><b data-ic="grid"></b></span><span>Actions</span></button>
+  <button data-t="chat"><span class="ni"><b data-ic="chat"></b></span><span>Chat</span></button>
+  <button data-t="set"><span class="ni"><b data-ic="sliders"></b></span><span>Settings</span></button>
+ </nav>
  <div class="sheet" id="sheet"><div class="sh" id="shb"></div></div>
  <div id="toast"></div>
 </div>
@@ -845,7 +883,7 @@ function applyAccent(h){h=/^#[0-9a-f]{6}$/i.test(h||'')?h.toLowerCase():'#e879f9
   const hx=$('acchex');if(hx&&document.activeElement!==hx)hx.value=h;
   const nm=$('accnm');if(nm)nm.textContent=accName(h)}
 function accPanel(p){const cur=ACCNOW,pre=ACC.some(c=>c[1]===cur);
-  return sec('Accent colour','spark',
+  return sec('Accent colour','palette',
     '<div class="accpv"><svg class="accpo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke-width="1.6"/><circle cx="50" cy="50" r="33" fill="none" stroke-width="1.2" stroke-dasharray="3 5"/><rect x="45" y="34" width="10" height="20" rx="5" fill="none" stroke-width="2.6"/><path d="M38 48a12 12 0 0 0 24 0M50 60v8" fill="none" stroke-width="2.6" stroke-linecap="round"/></svg><div class="accpm"><span class="accpt"></span><span class="accps"></span><span class="accpb">Preview</span></div></div>'
     +'<div class="row"><span class="sp">Colour</span><span class="mut" id="accnm">'+accName(cur)+'</span></div>'
     +'<div class="accg">'+ACC.map(c=>'<button class="swt" data-a="acc" data-id="'+c[1]+'" style="background:'+c[1]+';--swc:'+c[1]+';--fg:'+accFg(c[1])+'" title="'+c[0]+'" aria-label="'+c[0]+'" aria-pressed="'+(cur===c[1])+'">'+ic('check')+'</button>').join('')
@@ -854,32 +892,50 @@ function accPanel(p){const cur=ACCNOW,pre=ACC.some(c=>c[1]===cur);
     +'<div class="mut">Recolours the orb, toggles, overlay and accents. Applies immediately.</div>'
     +'<div class="row"><button class="chip sp" data-a="accReset">Reset to default</button></div>',
     '<span class="sdot" style="background:'+esc(cur)+'"></span>'+esc(accName(cur)))}
-const IC={mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
-wave:'<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"/>',
-vol:'<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
-power:'<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>',
-chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
-bug:'<path d="M8 2l1.9 1.9M16 2l-1.9 1.9M9 7.1V6a3 3 0 0 1 6 0v1.1"/><path d="M12 20a6 6 0 0 1-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3a6 6 0 0 1-6 6z"/><path d="M12 20v-9M6.5 13H2M22 13h-4.5M6 18l-3 2M18 18l3 2M6 8 3 6M18 8l3-2"/>',
-spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
-home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
-grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
-sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
-send:'<path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+const IC={
+mic:'<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"/>',
+wave:'<path d="M4 10v4M8 6.5v11M12 4v16M16 7.5v9M20 10v4"/>',
+vol:'<path d="M11 5.5 6.5 9H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3L11 18.5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>',
+power:'<path d="M12 3v8.5"/><path d="M17.6 6.4a8.2 8.2 0 1 1-11.2 0"/>',
+chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L4 20.5l1.5-4.3A8.5 8.5 0 1 1 21 11.5z"/>',
+trash:'<path d="M4 6.5h16M9.5 6.5V4.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M18 6.5l-.8 12.6a1.5 1.5 0 0 1-1.5 1.4H8.3a1.5 1.5 0 0 1-1.5-1.4L6 6.5M10 11v5.5M14 11v5.5"/>',
+bug:'<path d="M8 3l2 2M16 3l-2 2M9 7.5V6.5a3 3 0 0 1 6 0v1"/><rect x="7" y="7.5" width="10" height="12.5" rx="5"/><path d="M12 7.5V20M7 12H3M21 12h-4M7.5 16.5 4 19M16.5 16.5 20 19"/>',
+spark:'<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+home:'<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M9.5 20.5v-5.5a2.5 2.5 0 0 1 5 0v5.5"/>',
+grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+sliders:'<path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+send:'<path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',
-rec:'<circle cx="12" cy="12" r="6" fill="currentColor"/>',
-stop:'<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
-play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
-check:'<path d="M20 6 9 17l-5-5"/>',
-box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
-camera:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>'};
-IC.user='<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
-IC.x='<path d="M6 6l12 12M18 6 6 18"/>';
-IC.chev='<path d="M6 9l6 6 6-6"/>';
-IC.back='<path d="M15 5l-7 7 7 7"/>';
-
-Object.assign(IC,{edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',up:'<path d="M12 19V5M5 12l7-7 7 7"/>',down:'<path d="M12 5v14M5 12l7 7 7-7"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>',folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'});
-function ic(n){return '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(IC[n]||IC.box)+'</svg>'}
+rec:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/>',
+stop:'<rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor" stroke="none"/>',
+play:'<path d="M8 5.5 18.5 12 8 18.5z" fill="currentColor" stroke="none"/>',
+check:'<path d="M5 12.5 9.5 17 19 7.5"/>',
+box:'<path d="M20.5 8 12 3.5 3.5 8v8L12 20.5 20.5 16z"/><path d="M3.5 8 12 12.5 20.5 8M12 12.5v8"/>',
+camera:'<rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/><circle cx="17.2" cy="7.5" r=".7" fill="currentColor"/>',
+user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+x:'<path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/>',
+chev:'<path d="M6.5 9.5 12 15l5.5-5.5"/>',
+back:'<path d="M15 5.5 8.5 12 15 18.5"/>',
+edit:'<path d="M12 20h8.5"/><path d="M16.5 4a2.1 2.1 0 0 1 3 3L8 18.5l-4 1 1-4z"/>',
+up:'<path d="M12 18.5v-13M6.5 11 12 5.5 17.5 11"/>',
+down:'<path d="M12 5.5v13M6.5 13 12 18.5 17.5 13"/>',
+shield:'<path d="M12 3l7.5 3v5.8c0 4.8-3.2 7.8-7.5 9.2-4.3-1.4-7.5-4.4-7.5-9.2V6z"/>',
+lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 8.2h.01M12 11.5v4.5"/>',
+folder:'<path d="M3.5 6.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+upload:'<path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M4.5 19.5h15"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>',
+search:'<circle cx="11" cy="11" r="6.8"/><path d="M20 20l-4-4"/>',
+zap:'<path d="M13.2 2.5 5 13.5h6.5L10.8 21.5 19 10.5h-6.5z"/>',
+palette:'<path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1-2-2"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1" fill="currentColor"/><circle cx="15" cy="8.5" r="1" fill="currentColor"/>',
+layers:'<path d="M12 3.5 3.5 8 12 12.5 20.5 8z"/><path d="M3.5 12 12 16.5 20.5 12"/><path d="M3.5 16 12 20.5 20.5 16"/>',
+layout:'<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M10 9.5V20"/>',
+book:'<path d="M4.5 5.5A2.5 2.5 0 0 1 7 3h12.5v16.5H7a2.5 2.5 0 0 0-2.5 2z"/><path d="M4.5 5.5v16"/>',
+radio:'<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/>',
+cpu:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9.5 3.5V7M14.5 3.5V7M9.5 17v3.5M14.5 17v3.5M3.5 9.5H7M3.5 14.5H7M17 9.5h3.5M17 14.5h3.5"/>',
+code:'<path d="M8.5 8 4 12l4.5 4M15.5 8 20 12l-4.5 4M13.5 5.5l-3 13"/>'
+};
+function ic(n){return '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+(IC[n]||IC.box)+'</svg>'}
 document.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=ic(e.dataset.ic)});
 
 /* ---------- bridge ---------- */
@@ -904,7 +960,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 const fail=e=>toast(e&&e.message?e.message:String(e));
 
 /* ---------- state ---------- */
-const S={prefs:{},apps:[],actions:[],aliases:[],runs:[],perms:[],asst:{log:[]},models:[],chat:[],typing:false,open:new Set(),sec:new Set(),q:'',rm:null,dd2:false,keyStatus:'Not connected',keyDraft:'',picoDraft:'',dd:false,pin:{},flavorAll:false,ver:'',ui:{}};
+const S={prefs:{},apps:[],actions:[],aliases:[],runs:[],perms:[],asst:{log:[]},models:[],chat:[],typing:false,open:new Set(),sec:new Set(),sq:'',insAddOpen:false,q:'',rm:null,dd2:false,keyStatus:'Not connected',keyDraft:'',picoDraft:'',dd:false,pin:{},flavorAll:false,ver:'',ui:{}};
 const icons={};
 function appIcon(p){
   if(!(p in icons)){icons[p]='';native('icon',{p}).then(u=>{icons[p]=u;document.querySelectorAll('[data-icon]').forEach(el=>{if(el.dataset.icon===p&&u)el.innerHTML='<img alt="" src="'+u+'">'})}).catch(()=>{})}
@@ -947,10 +1003,19 @@ function pendingCard(p){
    +'<div class="row"><button class="btn g sp" data-a="reject">Cancel</button><button class="chip" data-a="dryRun" '+(ok?'':'disabled')+'>'+ic('spark')+' Dry run</button><button class="btn sp" id="pRun" data-a="approve" '+(ok?'':'disabled')+'>'+ic('play')+' Save macro</button></div></div>';
 }
 function applyIn(s,inp){const f=t=>t==null?t:t.replace(VAR,(m,k)=>inp[k.trim()]!=null?inp[k.trim()]:m);return {...s,value:f(s.value),target:s.target?{...s.target,text:f(s.target.text),contentDesc:f(s.target.contentDesc)}:s.target}}
+function syncHomeBadge(){
+  const b=$('hbadge');if(!b)return;
+  const a=S.asst||{};
+  const on=!!(S.live||a.listening);
+  b.classList.toggle('on',on);
+  const sp=b.querySelector('span');
+  if(sp)sp.textContent=S.live?'Live':a.listening?'Listening':a.thinking?'Thinking':'Ready';
+}
 function renderHome(){
   const a=S.asst||{log:[]};
   $('orb').classList.toggle('live',!!(a.listening||S.live));$('wv').style.visibility=(a.listening||S.live)?'visible':'hidden';
-  $('stat').textContent=a.listening&&a.heard?'“'+a.heard+'”':(a.status&&a.status!=='Idle · tap the mic or use a trigger'?a.status:'Idle');
+  $('stat').textContent=a.listening&&a.heard?'“'+a.heard+'”':(a.status&&a.status!=='Idle · tap the mic or use a trigger'&&a.status!=='Idle'?a.status:(S.live?'Live listening':'Tap mic to speak'));
+  syncHomeBadge();
   $('trig').textContent=trigText();
   let h='';
   if(a.error)h+='<div class="card"><div class="bad">'+esc(a.error)+'</div><div><button class="chip" data-a="clearErr">Dismiss</button></div></div>';
@@ -972,7 +1037,7 @@ function renderApps(){
   const instH=inst.length?'<span class="albl" style="padding:8px 2px 4px">Installed apps · tap to add</span>'+inst.map(a=>'<button class="pi" data-a="pickApp" data-p="'+esc(a.p)+'" data-l="'+esc(a.label)+'">'+appIcon(a.p)+'<span class="sp" style="min-width:0"><b>'+esc(a.label)+'</b><span class="mono" style="display:block">'+esc(a.p)+'</span></span>'+ic('plus')+'</button>').join(''):'';
   const lr=(S.learned||[]).filter(k=>!q||k.name.toLowerCase().includes(q));
   const lrH=lr.length?'<div class="card" style="gap:6px"><div class="row"><b class="sp">Learned from Live mode</b><span class="chip g" style="font-size:10px">'+lr.length+'</span></div><div class="mut">Tap one to run, edit or rename it. Vani saves your successful Live tasks here.</div><div class="agrid">'+lr.map(k=>'<button class="chip" data-a="openAct" data-id="'+k.id+'">'+ic('spark')+'<span>'+esc(k.name)+'<small>'+k.steps+' steps'+(k.runs?' · '+k.ok+'/'+k.runs+' ok':'')+'</small></span></button>').join('')+'</div></div>':'';
-  if(!S.apps.length&&!q&&!lrH){$('apps').innerHTML='<div class="card" style="gap:10px"><h3>No apps yet</h3><div class="mut">Add an app, then open it and tap “Describe it” to have Gemini build an action, or “Record” to teach it by doing. You can also type an app name in the search box above to find installed apps.</div><div class="row"><button class="chip p" data-a="openPick">'+ic('plus')+' Add app</button></div></div>';return}
+  if(!S.apps.length&&!q&&!lrH){$('apps').innerHTML='<div class="card" style="gap:10px"><h3>No apps yet</h3><div class="mut">Add an app, then open it to build tasks manually, describe with AI, or record by doing.</div><div class="row"><button class="btn" data-a="openPick">'+ic('plus')+' Add app</button></div></div>';return}
   $('apps').innerHTML=lrH+list.map(appCard).join('')+instH||'<div class="card mut">No match'+(pickList.length?'.':' yet. Loading installed apps…')+'</div>';
 }
 const CT_APPS=['com.google.android.dialer','com.android.dialer','com.samsung.android.dialer','com.google.android.contacts','com.android.contacts','com.samsung.android.app.contacts','com.whatsapp','com.whatsapp.w4b','com.google.android.apps.messaging','com.android.mms','com.samsung.android.messaging'];
@@ -980,14 +1045,17 @@ function appCard(ap){
   const p=ap.packageName,acts=S.actions.filter(x=>x.packageName===p),open=S.open.has(p),showCt=CT_APPS.includes(p);
   let body='';
   if(open){
-    body='<div class="abody"><button class="btn" style="width:100%" data-sc="list" data-p="'+esc(p)+'">'+ic('plus')+' App shortcuts (chats, groups, screens)</button><span class="albl">Actions</span><div class="agrid">'
+    body='<div class="abody"><span class="albl">Create task</span><div class="actgrid">'
+     +'<button class="acttile pri" data-a="newAct" data-p="'+esc(p)+'" data-ai="1">'+ic('spark')+'<span>AI build</span><small>Describe it</small></button>'
+     +'<button class="acttile" data-a="rec" data-p="'+esc(p)+'">'+ic('rec')+'<span>Record</span><small>Do it once</small></button>'
+     +'<button class="acttile" data-a="newAct" data-p="'+esc(p)+'" data-adv="1">'+ic('plus')+'<span>Manual</span><small>Add steps</small></button>'
+     +'</div><button class="btn g" style="width:100%" data-sc="list" data-p="'+esc(p)+'">'+ic('layers')+' App shortcuts (chats, screens)</button><span class="albl">Saved actions</span><div class="agrid">'
      +acts.map(x=>'<button class="chip" data-a="openAct" data-id="'+x.id+'">'+ic(x.steps.length?'play':'sliders')+'<span>'+esc(x.name)+(x.steps.length?'':'<small>Set up</small>')+'</span></button>').join('')
-     +'</div>'+(acts.length?'':'<div class="mut">No actions yet. Messaging, calling and opening apps already work by voice. Add an action only for custom tasks.</div>')
+     +'</div>'+(acts.length?'':'<div class="mut">No custom actions yet. Opening, calling and messaging already work by voice.</div>')
      +(showCt?'<span class="albl">Contacts · “Vani, call mom”</span>'
-     +S.aliases.map(c=>'<div class="ctrow"><div>“'+esc(c.alias)+'” → '+esc(c.contactName)+'<div class="mut">'+esc(c.number)+'</div></div><button class="chip" data-a="delAlias" data-al="'+esc(c.alias)+'" aria-label="Delete shortcut">'+ic('x')+'</button></div>').join('')
+     +S.aliases.map(c=>'<div class="ctrow"><div>“'+esc(c.alias)+'” → '+esc(c.contactName)+'<div class="mut">'+esc(c.number)+'</div></div><button class="chip icbtn" data-a="delAlias" data-al="'+esc(c.alias)+'" aria-label="Delete shortcut">'+ic('x')+'</button></div>').join('')
      +'<input class="f" data-in="ctq" placeholder="Search device contacts"><input class="f" data-in="cta" placeholder="Spoken name, e.g. mom (default: contact name)" style="display:none"><div class="ctres"></div>':'')
-     +'<div class="row"><button class="btn sp dl" data-a="newAct" data-p="'+esc(p)+'" data-adv="1"><span>'+ic('plus')+' Add task</span><small>Build steps by hand</small></button><button class="btn g sp dl" data-a="newAct" data-p="'+esc(p)+'" data-ai="1"><span>'+ic('spark')+' Describe it</span><small>Gemini builds</small></button><button class="btn g sp dl" data-a="rec" data-p="'+esc(p)+'"><span>'+ic('rec')+' Record</span><small>Teach by doing</small></button></div>'
-     +'<button class="btn d" data-a="rm" data-p="'+esc(p)+'">'+ic('trash')+' '+(S.rm===p?'Tap again to remove '+esc(ap.label)+' and its actions':'Remove')+'</button></div>';
+     +'<button class="btn d" data-a="rm" data-p="'+esc(p)+'">'+ic('trash')+' '+(S.rm===p?'Tap again to remove '+esc(ap.label)+' and its actions':'Remove app')+'</button></div>';
   }
   return '<div class="card acard '+(open?'open':'')+'"><button class="ahead" data-a="togApp" data-p="'+esc(p)+'">'+appIcon(p)+'<span class="sp"><b>'+esc(ap.label)+'</b><span class="mono">'+esc(p)+'</span></span><span class="chip cnt">'+acts.length+'</span><span class="chev">'+ic('chev')+'</span></button>'+body+'</div>';
 }
@@ -1129,7 +1197,12 @@ async function sendChat(t){
 }
 
 /* ---------- SETTINGS ---------- */
-function sec(title,icon,inner,val){const o=S.sec.has(title);return '<div class="card acc '+(o?'open':'')+'"><button class="acch" data-a="sec" data-s="'+esc(title)+'"><span class="acci">'+ic(icon)+'</span><b>'+title+'</b>'+(val?'<span class="accv">'+val+'</span>':'')+'<span class="accc">'+ic('chev')+'</span></button><div class="accb">'+inner+'</div></div>'}
+function sec(title,icon,inner,val){
+  const q=(S.sq||'').trim().toLowerCase();
+  if(q){const plain=(title+' '+inner.replace(/<[^>]+>/g,' ')).toLowerCase();if(!plain.includes(q))return ''}
+  const o=q?true:S.sec.has(title);
+  return '<div class="card acc '+(o?'open':'')+'"><button class="acch" data-a="sec" data-s="'+esc(title)+'"><span class="acci">'+ic(icon)+'</span><b>'+title+'</b>'+(val?'<span class="accv">'+val+'</span>':'')+'<span class="accc">'+ic('chev')+'</span></button><div class="accb">'+inner+'</div></div>';
+}
 const sw=(k,on)=>'<button class="sw '+(on?'on':'')+'" role="switch" aria-checked="'+!!on+'" data-a="pref" data-k="'+k+'" data-v="'+(!on)+'"></button>';
 function trow(t,sub,k,on){return '<div class="row"><div class="sp"><div>'+t+'</div>'+(sub?'<div class="mut">'+sub+'</div>':'')+'</div>'+sw(k,on)+'</div>'}
 function ovOrbInner(){
@@ -1187,7 +1260,7 @@ function cpkOpen(k,lab){cpkClose();var cur=cpkParse(wdg()[k])||'#ffffff',a=cpkHs
   d.innerHTML='<div class="cpbk" data-cp="x"></div><div class="cpsh" role="dialog" aria-label="Colour picker"><div class="cphd"><b>'+esc(lab||'Color Picker')+'</b><button class="cpx" data-cp="x" aria-label="Close">&#10005;</button></div><div id="cpsv"><b id="cpsvk"></b></div><div class="cphrow"><div class="cpcmp"><i id="cpold" data-cp="old" style="background:'+cur+'" title="Original"></i><i id="cpnew" title="New"></i></div><div id="cphu"><b id="cphuk"></b></div></div><div class="cprow"><label class="cpbox"><span>R</span><input type="number" min="0" max="255" id="cpr" inputmode="numeric" aria-label="Red"></label><label class="cpbox"><span>G</span><input type="number" min="0" max="255" id="cpg" inputmode="numeric" aria-label="Green"></label><label class="cpbox"><span>B</span><input type="number" min="0" max="255" id="cpbl" inputmode="numeric" aria-label="Blue"></label><label class="cpbox"><span>HEX</span><input id="cphex" maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Hex colour"></label><button class="cpch" data-cp="def">Reset</button></div><div class="cplbl">Saved Colors</div><div class="cpgr" id="cpsw"></div><div class="cplbl">Recent</div><div class="cpgr" id="cprc"></div></div>';
   document.body.appendChild(d);cpkGrid($('cpsw'),CPKSW);cpkGrid($('cprc'),cpkRecentGet());cpkBind(d);cpkPaint('open')}
 function wdgSw(l,k,on){return '<div class="row"><span class="sp">'+l+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+!!on+'" aria-label="'+l+'" data-a="wdTog" data-k="'+k+'"></button></div>'}
-function wdgPanel(){const v=wdg();return sec('Widgets','wave','<div id="wdpv"></div>'
+function wdgPanel(){const v=wdg();return sec('Widgets','layout','<div id="wdpv"></div>'
   +'<div class="chips"><button class="chip'+(S.wdBlack?'':' p')+'" data-a="wdView" data-id="card">Floating</button><button class="chip'+(S.wdBlack?' p':'')+'" data-a="wdView" data-id="black">Blackout</button></div>'
   +'<span class="albl">Timer and stopwatch</span>'+wdgColor('Time colour','time',v.time)+wdgColor('Label colour','label',v.label)+wdgRange('Time size','size',v.size,18,56,' px')+wdgRange('Background opacity','op',v.op,0,100,'%')+wdgRange('Corners','rad',v.rad,0,32,' px')
   +'<span class="albl">Blackout</span>'+wdgRange('Darkness','dim',v.dim,40,100,'%')+wdgSw('AI orb','orb',v.orb)+wdgSw('Edge glow','glow',v.glow)
@@ -1212,13 +1285,13 @@ function renderSettings(){
   const lmdl=(p.liveModels||[]).some(m=>m.id===p.liveModel)?(p.liveModels||[]):[{id:p.liveModel,desc:'Custom'}].concat(p.liveModels||[]);
   const core=S.perms.filter(x=>x.group==='core'),od=S.perms.filter(x=>x.group!=='core');
   const prow=x=>'<div class="pm"><div><b>'+esc(x.title)+'</b><small>'+esc(x.why)+'</small></div><button class="chip '+(x.granted?'ok':'p')+'" data-a="perm" data-id="'+x.id+'">'+(x.granted?'Granted':'Grant')+'</button></div>';
-  const grp=(t,body)=>'<div class="sgrp"><div class="sgrph">'+t+'</div><div class="slist">'+body+'</div></div>';
+  const grp=(t,body)=>body?'<div class="sgrp"><div class="sgrph">'+t+'</div><div class="slist">'+body+'</div></div>':'';
   const mdlVal=p.hasGeminiKey?esc(String(p.model||'').replace(/^gemini-/,'').slice(0,22)):'Add key';
   const engVal=p.liveEngine==='local'?'Local':p.liveEngine==='system'?'System':'Cloud';
   const silVal=p.silenceSec<0.05?'Instant':Number(p.silenceSec).toFixed(1)+'s';
   const trigVal=[p.volumeDoubleDown&&'Vol− ×2',p.volumeUpDown&&'Vol ±',p.floatingButton&&'Float'].filter(Boolean).join(', ')||'Default';
   const permVal=S.perms.filter(x=>x.granted).length+'/'+S.perms.length;
-  let g1='',g2='',g3='';
+  let g1='',g2='',g3='',g4='';
   g1+=sec('Gemini','spark','<input class="f" id="gkey" type="password" data-in="gkey" placeholder="'+(p.hasGeminiKey?'Key saved (encrypted). Paste to replace.':'Paste your API key')+'" value="'+esc(S.keyDraft)+'"><div class="row"><span class="mut sp">'+esc(S.keyStatus)+'</span><button class="chip p" data-a="saveKey">Save &amp; test</button></div>'
     +'<span class="albl">Model</span><button class="dd" data-a="dd" aria-expanded="'+S.dd+'"><span>'+esc(p.model)+'</span>'+ic('chev')+'</button>'
     +'<div class="ddl '+(S.dd?'on':'')+'">'+mdl.map(m=>'<button class="ddo" data-a="model" data-id="'+esc(m.id)+'" aria-selected="'+(m.id===p.model)+'"><span>'+esc(m.id)+'<small>'+esc((m.desc||'').slice(0,140))+'</small></span>'+ic('check')+'</button>').join('')+'</div>'
@@ -1227,7 +1300,7 @@ function renderSettings(){
     +'<div class="mut">Live model is used by Live mode (voice). Changes apply the next time you start Live mode.</div>'
     +'<div class="mut">The list comes from the live ListModels call. Free-tier limits differ per model and change; check ai.google.dev/gemini-api/docs/rate-limits for yours. Rate-limit errors are shown in chat and on Home.</div>',mdlVal);
   {const lm=p.localModel||{ready:false,files:[]},fl=(lm.files||[]).map(f=>'<div class="row"><span class="sp mut">'+esc(f.name)+'</span><span class="mut '+(f.size>0?'ok':'bad')+'">'+(f.size>0?(f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1024))+' KB'):'missing')+'</span></div>').join('');
-  g1+=sec('Live mode','mic','<span class="albl">Live engine</span><div class="chips"><button class="chip'+(p.liveEngine==='local'||p.liveEngine==='system'?'':' p')+'" data-a="liveEng" data-id="cloud">Gemini Live (cloud)</button><button class="chip'+(p.liveEngine==='local'?' p':'')+'" data-a="liveEng" data-id="local">Local (this phone)</button><button class="chip'+(p.liveEngine==='system'?' p':'')+'" data-a="liveEng" data-id="system">Android system</button></div>'
+  g1+=sec('Live mode','cpu','<span class="albl">Live engine</span><div class="chips"><button class="chip'+(p.liveEngine==='local'||p.liveEngine==='system'?'':' p')+'" data-a="liveEng" data-id="cloud">Gemini Live (cloud)</button><button class="chip'+(p.liveEngine==='local'?' p':'')+'" data-a="liveEng" data-id="local">Local (this phone)</button><button class="chip'+(p.liveEngine==='system'?' p':'')+'" data-a="liveEng" data-id="system">Android system</button></div>'
     +'<div class="mut">'+(p.liveEngine==='system'?'Android system: your voice is recognised by the phone’s default speech service, so no model files are needed. Depending on the phone, that service may send audio to Google or another provider. The microphone pauses while Vani talks, and some phones play a short sound each time listening restarts.':'Local: your voice is recognised on this phone by sherpa-onnx (no audio is sent anywhere), replies are read by the phone’s text-to-speech, and Gemini is used only as a text brain to choose the tools.')+' Every trigger (wake word, volume keys, floating button, tile, mic tap) uses the engine selected here.</div>'
     +'<button class="btn" data-a="liveBtn">'+ic('mic')+' '+(S.live?'Stop ':'Start ')+(p.liveEngine==='local'?'local':p.liveEngine==='system'?'system':'Gemini')+' live mode</button>'
     +(S.live?'<div class="mut ok">Started '+(p.liveEngine==='local'?'local':p.liveEngine==='system'?'system':'Gemini')+' live mode.</div>':'')
@@ -1247,12 +1320,12 @@ function renderSettings(){
     +'<div class="mut">Download any model from github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models (and silero_vad.onnx once). Pick all files of ONE model together, then tap Import: Whisper = encoder + decoder + tokens; Zipformer (for example the 20M model) = encoder + decoder + joiner + tokens, choose Streaming above for streaming ones; NeMo / Paraformer = model.onnx + tokens.txt. Each import is added to the list, so you can switch between models and compare. English models suit Indian English best. How long Vani waits after you stop speaking is the “Silence before action” slider below. Say “stop” to interrupt a task. The Gemini model for the brain is the normal Model above.</div>',engVal);}
   g1+=sec('Voice','mic','<div class="row"><div class="sp"><div>Continuous mode</div><div class="mut">Gemini Live only. Runs each command as you say it and keeps listening. Vani speaks 1.5 s after you stop. Restart Live after changing.</div></div><button class="sw'+(INS.chain?' on':'')+'" role="switch" aria-checked="'+!!INS.chain+'" data-a="insChain"></button></div>'+trow('Turbo steps (safety switch)','Cuts the pauses between action steps and skips waiting for the screen to settle. Fastest execution, but taps can land before a screen is ready. Turn it off if actions start missing.','turboSteps',p.turboSteps)+trow('Only act when I say “Vani”','Vani stays on and listens, but only does something when your sentence starts with “Vani”, for example “Vani open WhatsApp”. Everything else is ignored.','vaniFirst',p.vaniFirst)+'<div class="row"><span class="sp">Silence before action</span><span class="mut" id="silv">'+(p.silenceSec<0.05?'Instant':Number(p.silenceSec).toFixed(1)+' s')+'</span></div><input type="range" min="0" max="10" step="0.1" value="'+p.silenceSec+'" data-in="sil" aria-label="Silence before action in seconds" style="width:100%"><div class="mut">How long Vani waits after you stop speaking before acting. Speaking again restarts the timer. Vani uses its own timer because many recognizers ignore silence settings. Slide fully left for <b>Instant</b>: no wait at all, Vani acts the moment you stop (fastest, may cut off long sentences).</div>',silVal);
   g1+=sec('Voice output','vol','<span class="albl">Play Vani’s voice through</span><div class="chips"><button class="chip'+(p.voiceOutput==='earpiece'?'':' p')+'" data-a="vout" data-id="speaker">Loudspeaker</button><button class="chip'+(p.voiceOutput==='earpiece'?' p':'')+'" data-a="vout" data-id="earpiece">Earpiece</button></div><div class="mut">Loudspeaker is louder and follows the media volume. If Vani hears itself or interrupts itself, lower the volume, use headphones, or switch to Earpiece. Headphones and Bluetooth are always used when connected. Applies the next time you start Live mode.</div>',p.voiceOutput==='earpiece'?'Earpiece':'Speaker');
-  g1+=sec('Sending and speed','sliders',trow('Ask before sending messages','Off: a clear request (“send the screenshot to Raja”) goes straight through with no card. On: Vani asks you once first. Applies the next time you start Live mode.','askBeforeSend',!!p.askBeforeSend)
+  g1+=sec('Sending and speed','zap',trow('Ask before sending messages','Off: a clear request (“send the screenshot to Raja”) goes straight through with no card. On: Vani asks you once first. Applies the next time you start Live mode.','askBeforeSend',!!p.askBeforeSend)
     +trow('Read the screen before each reply','Local live mode. On: Vani reads the screen before answering, which is more accurate but adds about half a second to a second. Off: faster; Vani reads the screen only when it needs to.','autoReadScreen',p.autoReadScreen!==false)
     +'<span class="albl">Web searches open in</span><div class="chips"><button class="chip'+(p.searchBrowser==='default'?'':' p')+'" data-a="searchBrowser" data-id="chrome">Google in Chrome</button><button class="chip'+(p.searchBrowser==='default'?' p':'')+'" data-a="searchBrowser" data-id="default">Default browser</button></div>'
     +'<div class="mut">Searches go to Google through the browser, not the Google search API. If Chrome is not installed, the default browser is used.</div>',p.askBeforeSend?'Confirm':'Direct');
-  g1+=sec('Learning','spark',trow('Auto-save successful tasks','When a Live task works, save it as an action you can rename, edit and run from the Actions tab','autoSaveTasks',p.autoSaveTasks!==false)+'<div class="mut">Saved tasks appear under “Learned from Live mode” on the Actions page. You can still say “save this as …” to name one yourself, or turn this off to save only when you ask.</div>',p.autoSaveTasks!==false?'Auto':'Manual');
-  g2+=sec('Wake word','wave',trow('Listen for “Vani”','Starts Live mode · foreground service, on-device','wakeEnabled',p.wakeEnabled)
+  g1+=sec('Learning','book',trow('Auto-save successful tasks','When a Live task works, save it as an action you can rename, edit and run from the Actions tab','autoSaveTasks',p.autoSaveTasks!==false)+'<div class="mut">Saved tasks appear under “Learned from Live mode” on the Actions page. You can still say “save this as …” to name one yourself, or turn this off to save only when you ask.</div>',p.autoSaveTasks!==false?'Auto':'Manual');
+  g2+=sec('Wake word','radio',trow('Listen for “Vani”','Starts Live mode · foreground service, on-device','wakeEnabled',p.wakeEnabled)
     +'<span class="albl">Engine</span><div class="chips"><button class="chip'+(p.wakeEngine==='oww'?'':' p')+'" data-a="wakeEng" data-id="porcupine">Porcupine (key + .ppn)</button><button class="chip'+(p.wakeEngine==='oww'?' p':'')+'" data-a="wakeEng" data-id="oww">openWakeWord (free)</button></div>'
     +(p.wakeEngine==='oww'?'<div class="mut">Status: '+(p.owwReady?'models found (assets/oww). While it runs, the notification shows the live score.':'needs melspectrogram.tflite, embedding_model.tflite and a wake word .tflite in app/src/main/assets/oww/, then rebuild.')+'</div>'
       +'<div class="row"><span class="sp">Threshold</span><span class="mut" id="owwv">'+Number(p.owwThreshold).toFixed(2)+'</span></div><input type="range" min="0.1" max="0.95" step="0.05" value="'+p.owwThreshold+'" data-in="owwthr" style="width:100%"><div class="mut">Lower = wakes more easily (more false wakes). Raise it if it wakes by itself. Watch the score in the notification while you speak.</div>':'')
@@ -1263,8 +1336,8 @@ function renderSettings(){
     +'<div class="mut">How “Vani” is trained: Vani can’t ship a ready-made model. Porcupine wake words are trained by Picovoice: (1) create a free account at console.picovoice.ai and copy your AccessKey; (2) open Porcupine, choose English, type “Vani”, train it and download the model for Android (.ppn); (3) import it here. Changing the word means training and importing a new .ppn. Free keys have usage limits set by Picovoice. Other triggers keep working without this.</div>'+(p.wakeEngine==='oww'?'</div>':''),p.wakeEnabled?'On':'Off');
   g2+=sec('Triggers','power',trow('Volume Down ×2','Needs the accessibility service','volumeDoubleDown',p.volumeDoubleDown)+trow('Volume Up then Down','Needs the accessibility service','volumeUpDown',p.volumeUpDown)+trow('Floating mic button','Shown over other apps','floatingButton',p.floatingButton)
     +'<button class="btn g" data-a="assist">Set Vani as default assistant</button><div class="mut">Quick Settings tile: edit your tiles and add “Vani”. Power button: Android does not let apps intercept or detect it, so it can’t be a trigger. The system long-press-power assistant gesture works only after Vani is your default digital assistant.</div>',esc(trigVal));
-  g2+=accPanel(p);
-  g2+=sec('Overlay','wave','<div class="ovp"><div class="ovb"></div><div class="ovrow"><svg id="ovo" viewBox="0 0 100 100" aria-hidden="true">'+ovOrbInner()+'</svg><div id="ovc"></div></div></div>'
+  g3+=accPanel(p);
+  g3+=sec('Overlay','layers','<div class="ovp"><div class="ovb"></div><div class="ovrow"><svg id="ovo" viewBox="0 0 100 100" aria-hidden="true">'+ovOrbInner()+'</svg><div id="ovc"></div></div></div>'
     +'<div class="mut">Live preview of the floating Live-mode overlay. Changes apply immediately to a running overlay. Drag anywhere onto ✕ to close, or tap 4× for blackout.</div>'
     +ovSl('Background opacity','ovop',p.overlayOpacity==null?80:p.overlayOpacity,0,100,5,'%')
     +'<span class="albl">Corners</span><div class="chips"><button class="chip'+(p.overlayRadius===0?'':' p')+'" data-a="ovcorner" data-id="round">Round</button><button class="chip'+(p.overlayRadius===0?' p':'')+'" data-a="ovcorner" data-id="pixel">Pixel</button></div>'
@@ -1273,31 +1346,33 @@ function renderSettings(){
     +ovSl('Caption width','ovw',p.overlayWidth||180,120,260,5,' dp')
     +ovSl('Orb size','ovsz',p.overlayOrb||66,44,100,2,' dp')
     +'<div class="row"><button class="chip sp" data-a="ovreset">Reset overlay look</button></div>',(p.overlayOpacity==null?80:p.overlayOpacity)+'%');
-  g2+=wdgPanel();
-  g3+=sec('Control blocks','power','<span class="albl">Flow control in actions</span>'
+  g3+=wdgPanel();
+  g4+=sec('Permissions','shield','<span class="pmh">Core</span>'+core.map(prow).join('')+'<span class="pmh">When a feature needs it</span>'+od.map(prow).join('')+'<div class="mut">SMS, call log, media, camera, location, nearby devices, calendar, notification access, Do Not Disturb, system settings, usage access and exact alarms are not requested because this version has no feature that uses them.</div>',permVal);
+  g4+=sec('Safety','lock',trow('Auto-enter PIN & skip pay prompts','Never ask again on PIN/UPI/payment screens and automatically enter your saved PIN (works offline in saved tasks too). Also saved whenever you tell Vani by voice.','autoPinPay',!!p.autoPinPay)
+    +'<span class="albl">Saved PIN / password (encrypted on phone)</span>'
+    +'<div class="mut">'+(p.hasSavedPin?'PIN/password is saved (encrypted) and ready for offline tasks & UPI/PIN prompts.':'No PIN saved yet. Save one here or say "my pin is …".')+'</div>'
+    +'<div class="row"><input class="f sp" id="pinIn" type="password" inputmode="numeric" placeholder="'+(p.hasSavedPin?'Saved · enter new PIN to replace':'Enter PIN or password')+'"><button class="chip p" data-a="savePin">Save</button>'+(p.hasSavedPin?'<button class="chip" data-a="clearPin">Clear</button>':'')+'</div>'
+    +'<span class="albl">Remembered rules (permanent until changed)</span>'
+    +((p.userRules&&p.userRules.length)?p.userRules.map((r,idx)=>'<div class="row"><span class="sp" style="font-size:12px">'+esc(r)+'</span><button class="chip icbtn" data-a="delRule" data-r="'+esc(r)+'" aria-label="Forget rule">'+ic('x')+'</button></div>').join(''):'<div class="mut">No custom rules yet. Tell Vani "remember that …" or add one below.</div>')
+    +'<div class="row"><input class="f sp" id="ruleIn" placeholder="e.g. Never ask before checking balance"><button class="chip p" data-a="addRule">Add</button></div>'
+    +trow('Confirm risky actions','Delete, send, pay, uninstall, clear data','confirmRisky',p.confirmRisky)
+    +'<div class="mut">Screen text and notifications are only ever treated as data, never as instructions for the AI. Typed passwords are never recorded or logged.</div>',p.hasSavedPin?'PIN saved':'Standard');
+  g4+=sec('Control blocks','code','<span class="albl">Flow control in actions</span>'
     +'<div class="mut"><span class="mono">If</span> checks the screen for text (<span class="mono">!text</span> means not on screen) or a variable (<span class="mono">name=value</span>). Pair it with <span class="mono">Else</span> and <span class="mono">End if</span>.</div>'
     +'<div class="mut"><span class="mono">Repeat N</span> ... <span class="mono">End repeat</span> runs the steps N times.</div>'
     +'<div class="mut"><span class="mono">Set variable</span> stores <span class="mono">name=value</span>. <span class="mono">Wait</span> pauses, and <span class="mono">End</span> stops the action early.</div>'
     +'<span class="albl">Your actions</span>'
     +(S.actions.length?S.actions.map(x=>'<div class="mut"><span class="mono">'+esc(x.name)+'</span></div>').join(''):'<div class="mut">No actions yet. Create one in the Actions tab.</div>')
     +'<div class="mut">Actions with missing inputs or risky steps still wait for your approval in the app.</div>',S.actions.length+' tasks');
-  g3+=sec('Permissions','shield','<span class="pmh">Core</span>'+core.map(prow).join('')+'<span class="pmh">When a feature needs it</span>'+od.map(prow).join('')+'<div class="mut">SMS, call log, media, camera, location, nearby devices, calendar, notification access, Do Not Disturb, system settings, usage access and exact alarms are not requested because this version has no feature that uses them.</div>',permVal);
-  g3+=sec('Safety','shield',trow('Auto-enter PIN & skip pay prompts','Never ask again on PIN/UPI/payment screens and automatically enter your saved PIN (works offline in saved tasks too). Also saved whenever you tell Vani by voice.','autoPinPay',!!p.autoPinPay)
-    +'<span class="albl">Saved PIN / password (encrypted on phone)</span>'
-    +'<div class="mut">'+(p.hasSavedPin?'PIN/password is saved (encrypted) and ready for offline tasks & UPI/PIN prompts.':'No PIN saved yet. Save one here or say "my pin is …".')+'</div>'
-    +'<div class="row"><input class="f sp" id="pinIn" type="password" inputmode="numeric" placeholder="'+(p.hasSavedPin?'Saved · enter new PIN to replace':'Enter PIN or password')+'"><button class="chip p" data-a="savePin">Save</button>'+(p.hasSavedPin?'<button class="chip" data-a="clearPin">Clear</button>':'')+'</div>'
-    +'<span class="albl">Remembered rules (permanent until changed)</span>'
-    +((p.userRules&&p.userRules.length)?p.userRules.map((r,idx)=>'<div class="row"><span class="sp" style="font-size:12px">'+esc(r)+'</span><button class="chip" data-a="delRule" data-r="'+esc(r)+'" aria-label="Forget rule">×</button></div>').join(''):'<div class="mut">No custom rules yet. Tell Vani "remember that …" or add one below.</div>')
-    +'<div class="row"><input class="f sp" id="ruleIn" placeholder="e.g. Never ask before checking balance"><button class="chip p" data-a="addRule">Add</button></div>'
-    +trow('Confirm risky actions','Delete, send, pay, uninstall, clear data','confirmRisky',p.confirmRisky)
-    +'<div class="mut">Screen text and notifications are only ever treated as data, never as instructions for the AI. Typed passwords are never recorded or logged.</div>',p.hasSavedPin?'PIN saved':'Standard');
-  g3+=sec('AI Patch','spark','<div class="mut">Open the self-patch workspace: live HTML preview of the repo (sandbox or this app’s UI), paste an AI patch, stage it, then push to GitHub and build a new APK. GitHub repo, branch and token are under CFG on that page.</div><button class="btn" data-a="openPatch">'+ic('spark')+' Open AI Patch</button>','Workspace');
-  g3+=sec('Data','folder','<div class="row"><button class="chip sp" data-a="export">Export JSON</button><button class="chip sp" data-a="import">Import JSON</button></div><div class="mut">Versioned export (version 1) of apps, actions and contact shortcuts. API keys are never exported.</div><button class="chip" data-a="clearRuns">Clear history</button>','Backup');
-  g3+=sec('About &amp; UI','info','<div class="mut">Version '+esc(S.ver)+' · '+(S.flavorAll?'personal flavor (QUERY_ALL_PACKAGES; not allowed on Google Play)':'play flavor (launcher apps only)')+'</div>'
+  g4+=sec('AI Patch','code','<div class="mut">Open the self-patch workspace: live HTML preview of the repo (sandbox or this app’s UI), paste an AI patch, stage it, then push to GitHub and build a new APK. GitHub repo, branch and token are under CFG on that page.</div><button class="btn" data-a="openPatch">'+ic('code')+' Open AI Patch</button>','Workspace');
+  g4+=sec('Data','folder','<div class="row"><button class="chip sp" data-a="export">Export JSON</button><button class="chip sp" data-a="import">Import JSON</button></div><div class="mut">Versioned export (version 1) of apps, actions and contact shortcuts. API keys are never exported.</div><button class="chip" data-a="clearRuns">Clear history</button>','Backup');
+  g4+=sec('About &amp; UI','info','<div class="mut">Version '+esc(S.ver)+' · '+(S.flavorAll?'personal flavor (QUERY_ALL_PACKAGES; not allowed on Google Play)':'play flavor (launcher apps only)')+'</div>'
     +'<div class="mut">This screen is HTML. Source: <span class="mono">'+esc(S.ui.source||'')+'</span></div>'
     +'<div class="mut">To edit the UI without rebuilding, copy a modified index.html to <span class="mono">'+esc(S.ui.custom||'Android/data/&lt;app&gt;/files/ui/index.html')+'</span> and tap Reload. Reset removes your copy.</div>'
     +'<div class="row"><button class="chip sp" data-a="reloadUi">Reload UI</button><button class="chip sp" data-a="resetUi">Reset to bundled</button></div>',S.ver?'v'+esc(S.ver):'');
-  $('setb').innerHTML=grp('General',g1)+grp('Triggers &amp; appearance',g2)+grp('System &amp; privacy',g3);
+  const out=grp('AI &amp; Voice',g1)+grp('Triggers',g2)+grp('Appearance',g3)+grp('System &amp; Privacy',g4);
+  $('setb').innerHTML=out||'<div class="card mut">No settings match “'+esc(S.sq)+'”.</div>';
+  const fb=$('setFold');if(fb)fb.hidden=!(S.sec.size||S.sq);
   document.querySelectorAll('#setb input[type=range]').forEach(sliderFill);ovPrev();wdgPrev();
 }
 async function refreshPerms(){try{S.perms=await native('perms');S.prefs=await native('prefs');renderSettings();renderHome()}catch(e){}}
@@ -1341,10 +1416,10 @@ function insList(){
 function renderIns(){
   INS.apps=true;
   $('ctlPg').innerHTML=''
-    +'<div class="card icn"><b style="font-size:12px">Add control</b><input class="f" id="insNewName" placeholder="Name (main), e.g. app 1 or action 1"><input class="f" id="insNewRun" placeholder="Runs, e.g. open whatsapp or flashlight on" autocapitalize="off"><input class="f" id="insNewSay" placeholder="Phonetic words, comma separated (optional)" autocapitalize="off"><button class="btn dl" data-a="insAdd"><span>Add control</span><small>Saves name, command and words</small></button></div>'
-    +'<div class="icq"><input id="insQ" class="f" type="search" data-in="insQ" placeholder="Search '+INS.list.length+' controls" value="'+esc(INS_Q)+'"></div>'
+    +'<div class="ctltop"><input id="insQ" class="f" type="search" data-in="insQ" placeholder="Search '+INS.list.length+' controls…" value="'+esc(INS_Q)+'"><button class="btn'+(S.insAddOpen?' g':'')+'" data-a="insAddTog">'+ic(S.insAddOpen?'x':'plus')+' '+(S.insAddOpen?'Close':'New')+'</button></div>'
+    +(S.insAddOpen?'<div class="card icn"><b style="font-size:13px">New voice control</b><input class="f" id="insNewName" placeholder="Name, e.g. flashlight or app 1"><input class="f" id="insNewRun" placeholder="Runs, e.g. open whatsapp or flashlight on" autocapitalize="off"><input class="f" id="insNewSay" placeholder="Spoken words, comma separated (optional)" autocapitalize="off"><button class="btn" data-a="insAdd">'+ic('check')+' Save control</button></div>':'')
     +'<div id="insL"></div>'
-    +'<div class="card icn"><div class="row"><div class="sp"><b style="font-size:12px">Reset controls</b><div class="mut">Restores the default controls and removes your own.</div></div><button class="chip" data-a="insReset">'+(INS_RST?'Tap again to confirm':'Reset')+'</button></div></div>';
+    +'<div class="card icn"><div class="row"><div class="sp"><b style="font-size:12.5px">Reset controls</b><div class="mut">Restores default controls and removes custom ones.</div></div><button class="chip" data-a="insReset">'+(INS_RST?'Confirm reset':'Reset')+'</button></div></div>';
   insList();
 }
 function insLegacy(){
@@ -1387,6 +1462,10 @@ function saveInsSoon(){clearTimeout(INS_T);INS_T=setTimeout(()=>saveIns(false),2
 /* ---------- actions (click delegation) ---------- */
 const ACT={
   actTab(d){actPg(d.id)},
+  jumpCtl(){tab('acts');actPg('ctl')},
+  jumpChat(){tab('chat');const i=$('ci');if(i)setTimeout(()=>i.focus(),40)},
+  setFold(){S.sec.clear();S.sq='';const q=$('setq');if(q)q.value='';renderSettings()},
+  insAddTog(){S.insAddOpen=!S.insAddOpen;renderIns()},
   liveBtn(){const e=S.prefs.liveEngine;native(S.live?'liveStop':(e==='local'?'liveStartLocal':'liveStart')).catch(fail)},
   async insChain(){const next=!INS.chain;INS.chain=next;if(!INS_OK){try{const r=await native('instantSet',{chain:next});if(r){INS=r;INS.apps=true;INS_OK=true}try{renderSettings()}catch(e){}}catch(e){fail(e)}return}saveIns(true)},
   insApps(){INS.apps=!INS.apps;saveIns(true)},
@@ -1395,7 +1474,7 @@ const ACT={
   insOpen(d){const i=+d.i;INS_OPEN.has(i)?INS_OPEN.delete(i):INS_OPEN.add(i);insList()},
   insWAdd(d){const i=+d.i,el=$('insw'+i),c=INS.list[i];if(!el||!c)return;const add=el.value.split(',').map(s=>s.trim()).filter(Boolean);if(!add.length)return;const w=insWords(c);add.forEach(x=>{if(!w.some(y=>y.toLowerCase()===x.toLowerCase()))w.push(x)});c.say=w.join(', ');INS_OPEN.add(i);saveIns(true,'Word added')},
   insWDel(d){const i=+d.i,c=INS.list[i];if(!c)return;const w=insWords(c);w.splice(+d.j,1);c.say=w.join(', ');INS_OPEN.add(i);saveIns(true)},
-  insAdd(){const name=$('insNewName').value.trim(),run=$('insNewRun').value.trim().toLowerCase(),w=$('insNewSay').value.split(',').map(s=>s.trim()).filter(Boolean);if(!run)return toast('Enter what it should run');if(name&&!w.some(x=>x.toLowerCase()===name.toLowerCase()))w.unshift(name);if(!w.length)w.push(run);INS.list.unshift({name,say:w.join(', '),run,on:true});INS_Q='';INS_OPEN=new Set([0]);saveIns(true,'Control saved')},
+  insAdd(){const name=$('insNewName').value.trim(),run=$('insNewRun').value.trim().toLowerCase(),w=$('insNewSay').value.split(',').map(s=>s.trim()).filter(Boolean);if(!run)return toast('Enter what it should run');if(name&&!w.some(x=>x.toLowerCase()===name.toLowerCase()))w.unshift(name);if(!w.length)w.push(run);INS.list.unshift({name,say:w.join(', '),run,on:true});S.insAddOpen=false;INS_Q='';INS_OPEN=new Set([0]);saveIns(true,'Control saved')},
   async insReset(){if(!INS_RST){INS_RST=true;renderIns();setTimeout(()=>{if(INS_RST){INS_RST=false;renderIns()}},3500);return}INS_RST=false;try{const r=await native('instantSet',{reset:true});if(r)INS=r;INS.apps=true;INS_OPEN=new Set();renderIns();try{renderSettings()}catch(e){}}catch(e){fail(e)}},
   mic(){native('listen').catch(fail)},
   openPatch(){native('openPatch').catch(fail)},
@@ -1436,7 +1515,7 @@ const ACT={
   sec(d){S.sec.has(d.s)?S.sec.delete(d.s):S.sec.add(d.s);renderSettings()},
   vout(d){S.prefs.voiceOutput=d.id;sp('voiceOutput',d.id).then(renderSettings);renderSettings()},
   acc(d){S.prefs.accent=d.id;applyAccent(d.id);sp('accent',d.id)},
-    accReset(){S.prefs.accent='#E879F9';applyAccent('#e879f9');sp('accent','#e879f9')},
+  accReset(){S.prefs.accent='#18181b';applyAccent('#18181b');sp('accent','#18181b')},
   ovcorner(d){const v=d.id==='pixel'?0:24;S.prefs.overlayRadius=v;sp('overlayRadius',v);renderSettings()},
     ovbg(d){S.prefs.overlayBg=d.id;sp('overlayBg',d.id).then(renderSettings);renderSettings()},
   async ovreset(){Object.assign(S.prefs,{overlayOpacity:80,overlayBg:'#000000',overlayText:14.5,overlayRadius:24,overlayOrb:66,overlayOutline:false,overlayWidth:180});
@@ -1470,6 +1549,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
 /* ---------- input delegation ---------- */
 let ctT=0;
 const INP={
+  setq(t){S.sq=t.value;renderSettings()},
   insSay(t){const i=+t.dataset.i;INS.list[i].say=t.value;syncInsRow(i);saveInsSoon()},
   insName(t){const i=+t.dataset.i;INS.list[i].name=t.value;syncInsRow(i);saveInsSoon()},
   insRun(t){const i=+t.dataset.i;INS.list[i].run=t.value.toLowerCase();syncInsRow(i);saveInsSoon()},
@@ -1519,8 +1599,10 @@ function lsHtml(s){
 }
 function syncOrbMic(){const i=$('orb')&&$('orb').querySelector('i[data-ic]');if(!i)return;const k=S.live&&S.liveMode===1?'wave':'mic';if(i.dataset.ic!==k){i.dataset.ic=k;i.innerHTML=ic(k)}}
 function renderLive(){
-const b=$('livebtn');if(b)b.innerHTML=ic(S.live?'stop':'wave')+' '+(S.live?'End Live mode':'Start Live mode');const ob=$('orb');if(ob){ob.classList.toggle('live',!!S.live);ob.classList.toggle('sq',!!S.live)}$('ph').classList.toggle('liveon',!!S.live);syncOrbMic();
-    const lc=$('lcap');if(lc){lc.classList.toggle('on',!!S.live);lc.innerHTML=S.live?'<b>Live chat is on</b><span>Just speak or type. Vani listens, answers and acts. Tap the orb to mute or unmute.</span>':'<b>Live chat</b><span>Tap Start Live mode and talk to Vani. Your conversation appears in AI Chat.</span>'}
+  const b=$('livebtn');if(b)b.innerHTML=ic(S.live?'stop':'wave')+' '+(S.live?'End Live mode':'Start Live mode');
+  const ob=$('orb');if(ob){ob.classList.toggle('live',!!S.live);ob.classList.toggle('sq',!!S.live)}
+  $('ph').classList.toggle('liveon',!!S.live);syncOrbMic();syncHomeBadge();
+  const lc=$('lcap');if(lc){lc.classList.toggle('on',!!S.live);lc.innerHTML=S.live?'<b>Live chat is on</b><span>Just speak or type. Vani listens, answers and acts. Tap the orb to mute or unmute.</span>':'<b>Live chat</b><span>Tap Start Live mode and talk to Vani. Your conversation appears in AI Chat.</span>'}
   const el=$('lsess');if(el)el.innerHTML=S.ls.length?S.ls.slice(0,6).map(lsHtml).join(''):'No live sessions yet.';
 }
 async function loadSkills(){try{const l=(await native('liveSkills'))||[];S.learned=l;renderApps();const el=$('lskills');if(el)el.innerHTML=l.length?l.map(k=>'<div style="margin-bottom:8px"><b>'+esc(k.name)+'</b> <span class="chip g" style="font-size:10px">'+k.steps+' steps</span> <span class="mut">'+(k.runs?k.ok+'/'+k.runs+' ok · '+Math.round(k.avgMs/100)/10+'s avg':'not run yet')+(k.lastError?' · last error: '+esc(k.lastError):'')+'</span> <button class="chip" data-a="skillDel" data-id="'+k.id+'">Forget</button><div class="mut">'+esc((k.phrases||[]).slice(0,3).join(' · '))+'</div></div>').join(''):'Nothing learned yet. Finish a task in Live mode and Vani saves it.'}catch(e){}}
