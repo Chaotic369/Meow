@@ -638,14 +638,6 @@ html body #ph #home #htx{min-height:36px;padding:0 12px}
 html body #ph #home #htx .cap{font-size:15px;line-height:1.4;font-weight:450;text-shadow:none!important}
 html body #ph #home #htx .cap.hu{color:var(--on2)}
 html body #ph #home #htx .cap.hv{color:var(--on)}
-html body #ph #home .hdock{display:flex;flex-direction:column;gap:8px;width:100%}
-html body #ph #home #livebtn{width:100%;height:46px;background:var(--on)!important;color:#fff!important;border:1px solid var(--on)!important;border-radius:12px!important;font-size:13.5px!important;font-weight:600!important;padding:0 16px!important}
-html body #ph #home #livebtn svg.i{width:16px;height:16px}
-html body #ph.liveon #home #livebtn{background:rgba(220,38,38,.08)!important;color:var(--bad)!important;border-color:rgba(220,38,38,.25)!important}
-html body #ph #home .hquick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-html body #ph #home .hqbtn{display:flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 12px;border-radius:11px;background:var(--ctl);border:1px solid var(--line);color:var(--on);font-size:12.5px;font-weight:500}
-html body #ph #home .hqbtn:active{background:var(--ctl2)}
-html body #ph #home .hqbtn svg.i{width:15px;height:15px;color:var(--on2)}
 html body #ph #home .card{background:#fff!important;border:1px solid var(--line)!important;border-radius:13px!important;padding:12px!important;margin:0!important}
 html body #ph #home .card>*+*{border-top:0;padding-top:0;margin-top:0}
 /* actions & controls screen + refined segmented switcher */
@@ -811,13 +803,6 @@ html body #ph #toast{background:var(--on)!important;color:#fff!important;border:
      <div id="htx" aria-live="polite" hidden></div>
     </div>
     <div class="inp" style="padding:0"><input id="hi" placeholder="Or type a command…" enterkeyhint="go"><button class="btn" data-a="go">Go</button></div>
-    <div class="hdock">
-     <button class="btn" id="livebtn" data-a="live"><i data-ic="wave"></i> Start Live mode</button>
-     <div class="hquick">
-      <button class="hqbtn" data-a="jumpCtl"><i data-ic="zap"></i><span>Voice controls</span></button>
-      <button class="hqbtn" data-a="jumpChat"><i data-ic="chat"></i><span>AI Chat</span></button>
-     </div>
-    </div>
     <div class="mut" id="trig" style="display:none"></div>
     <div id="dyn" style="display:flex;flex-direction:column;gap:10px"></div>
    </div>
@@ -1462,8 +1447,6 @@ function saveInsSoon(){clearTimeout(INS_T);INS_T=setTimeout(()=>saveIns(false),2
 /* ---------- actions (click delegation) ---------- */
 const ACT={
   actTab(d){actPg(d.id)},
-  jumpCtl(){tab('acts');actPg('ctl')},
-  jumpChat(){tab('chat');const i=$('ci');if(i)setTimeout(()=>i.focus(),40)},
   setFold(){S.sec.clear();S.sq='';const q=$('setq');if(q)q.value='';renderSettings()},
   insAddTog(){S.insAddOpen=!S.insAddOpen;renderIns()},
   liveBtn(){const e=S.prefs.liveEngine;native(S.live?'liveStop':(e==='local'?'liveStartLocal':'liveStart')).catch(fail)},
