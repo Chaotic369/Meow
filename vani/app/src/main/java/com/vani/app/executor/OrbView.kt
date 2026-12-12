@@ -48,15 +48,15 @@ class OrbView(ctx: Context) : View(ctx) {
     @Volatile private var level = 0f
     fun push(l: Float) { if (l > level) level = l.coerceIn(0f, 1f) }
 
-    private val still = runCatching { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
-    private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val still = false
+    private val dot = Paint().apply { style = Paint.Style.FILL; isAntiAlias = false }
 
     private data class Dot(val ri: Int, val a: Float, val r0: Float, val sz: Float, val al: Float, val sp: Float)
     private val dots = ArrayList<Dot>().apply {
         val specs = arrayOf(
-            floatArrayOf(18f, 14f, 3.0f, 0.92f, 0.22f),
-            floatArrayOf(30f, 20f, 2.0f, 0.48f, -0.15f),
-            floatArrayOf(41f, 24f, 1.55f, 0.28f, 0.10f)
+            floatArrayOf(16f, 12f, 5.2f, 0.94f, 0.24f),
+            floatArrayOf(28f, 18f, 3.8f, 0.54f, -0.16f),
+            floatArrayOf(39f, 24f, 3.0f, 0.30f, 0.11f)
         )
         for (ri in specs.indices) {
             val sp = specs[ri]
@@ -82,7 +82,7 @@ class OrbView(ctx: Context) : View(ctx) {
         if (!still) t += dt
         level *= exp(-dt * 3.4f)
 
-        val k = min(1f, dt * 1.55f)
+        val k = min(1f, dt * 2.4f)
         wL += ((if (mode == 1) 1f else 0f) - wL) * k
         wS += ((if (mode == 2) 1f else 0f) - wS) * k
         wW += ((if (mode == 3) 1f else 0f) - wW) * k
@@ -91,10 +91,11 @@ class OrbView(ctx: Context) : View(ctx) {
 
         val baseInk = if (onLight) Color.parseColor("#111827") else Color.WHITE
         val activeInk = if (onLight && ColorUtils.calculateLuminance(accent) > 0.72) baseInk else accent
-        val ink = ColorUtils.blendARGB(baseInk, activeInk, act * 0.8f)
+        val ink = ColorUtils.blendARGB(baseInk, activeInk, act * 0.85f)
 
         val s = size / 100f
-        val breath = sin(t * 0.9f) * 2.0f
+        val cx = 50f + sin(t * 0.75f) * 1.2f
+        val cy = 50f + cos(t * 0.6f) * 1.2f
 
         c.save()
         c.translate((width - size) / 2f, (height - size) / 2f)
@@ -103,27 +104,36 @@ class OrbView(ctx: Context) : View(ctx) {
         for (i in dots.indices) {
             val d = dots[i]
             val ang = d.a +
-                (t * d.sp * 0.62f) * wI +
-                (t * d.sp * 0.96f) * wL +
-                (t * (if (d.ri % 2 == 0) 0.65f else -0.5f)) * wW +
-                (t * d.sp * 1.22f) * wS
-            val lw = sin(t * 2.1f - d.ri * 1.0f)
-            val rad = d.r0 +
-                (breath * (0.6f + d.ri * 0.25f)) * wI +
-                (lw * (2.8f + d.ri * 0.7f) + level * 5.0f) * wL +
-                (-2.2f + sin(ang * 2f + t * 2.0f + d.ri) * 2.0f) * wW +
-                ((sin(ang * 3f + t * 2.3f) * 3.8f + cos(ang * 2f - t * 1.7f) * 2.4f + level * 4.5f) * (0.6f + d.ri * 0.2f)) * wS
-            val ws = 0.5f + 0.5f * cos(ang - t * 2.8f - d.ri * 0.6f)
-            val sz = d.sz * (1f + wL * maxOf(0f, lw) * 0.30f + wW * ws * 0.42f + wS * 0.25f + level * 0.35f)
-            val al = (d.al * (0.9f + 0.22f * act + wW * ws * 0.5f + wL * maxOf(0f, lw) * 0.35f + level * 0.25f)).coerceIn(0f, 1f)
+                (t * d.sp * 1.3f) * wI +
+                (t * d.sp * 1.9f) * wL +
+                (t * (if (d.ri % 2 == 0) 1.55f else -1.2f)) * wW +
+                (t * d.sp * 2.2f) * wS
+            val iw = sin(t * 1.5f - d.ri * 0.75f)
+            val lw = sin(t * 3.3f - d.ri * 0.95f)
+            val rI = iw * (2.2f + d.ri * 0.45f)
+            val rL = lw * (4.4f + d.ri * 0.8f) + level * 6.0f
+            val rW = -2.4f + sin(ang * 2f + t * 3.2f + d.ri * 0.9f) * 3.2f
+            val rS = (sin(ang * 3f + t * 3.6f) * 4.8f + cos(ang * 2f - t * 2.4f) * 3.0f + level * 5.4f) * (0.6f + d.ri * 0.2f)
+            val rad = d.r0 + rI * wI + rL * wL + rW * wW + rS * wS
+            val ws = 0.5f + 0.5f * cos(ang - t * 3.5f - d.ri * 0.55f)
+            val sz = d.sz * (1f + wL * maxOf(0f, lw) * 0.34f + wW * ws * 0.46f + wS * 0.32f + level * 0.36f)
+            val al = (d.al * (0.86f + 0.24f * act + wW * ws * 0.54f + wL * maxOf(0f, lw) * 0.38f + level * 0.28f)).coerceIn(0f, 1f)
             dot.color = ColorUtils.setAlphaComponent(ink, (al * 255).toInt())
-            c.drawCircle(50f + cos(ang) * rad, 50f + sin(ang) * rad, sz, dot)
+            val px = cx + cos(ang) * rad - sz / 2f
+            val py = cy + sin(ang) * rad - sz / 2f
+            c.drawRect(px, py, px + sz, py + sz, dot)
         }
 
-        val sa = t * (0.4f + wW * 1.9f + wS * 0.8f + wL * 0.5f) - (PI / 3.0).toFloat()
-        val sr = 24f + wS * sin(t * 3f) * 2f
-        dot.color = activeInk
-        c.drawCircle(50f + cos(sa) * sr, 50f + sin(sa) * sr, 3.2f, dot)
+        val satSp = 0.78f + wW * 2.5f + wS * 1.25f + wL * 0.9f
+        for (tr in 1 downTo 0) {
+            val sa = t * satSp - tr * 0.18f - (PI / 3.0).toFloat()
+            val sr = 22f + sin(t * 1.8f - tr * 0.2f) * 1.6f + wS * sin(t * 3.4f) * 2.4f
+            val sz = if (tr == 0) 5.2f else 3.6f
+            dot.color = ColorUtils.setAlphaComponent(activeInk, if (tr == 0) 245 else 110)
+            val px = cx + cos(sa) * sr - sz / 2f
+            val py = cy + sin(sa) * sr - sz / 2f
+            c.drawRect(px, py, px + sz, py + sz, dot)
+        }
 
         c.restore()
         if (!still && isAttachedToWindow && visibility == VISIBLE) postInvalidateOnAnimation()

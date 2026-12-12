@@ -221,8 +221,8 @@ class OverlayManager(private val ctx: Context) {
     private fun wm(): WindowManager? = (svc ?: ctx).getSystemService(Context.WINDOW_SERVICE) as? WindowManager
     private fun canDraw() = svc != null || Settings.canDrawOverlays(ctx)
     private fun overlayType() = if (svc != null) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY else WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-    private fun isCalm() = runCatching { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
-    private fun dur(ms: Long) = if (isCalm()) 0L else ms
+    private fun isCalm() = true
+    private fun dur(ms: Long) = 0L
 
     /** Lets the overlay draw above the lock screen (honoured by most devices for accessibility overlays). */
     @Suppress("DEPRECATION") private val SHOW_LOCKED = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
@@ -432,11 +432,12 @@ class OverlayManager(private val ctx: Context) {
             want[tBtns] = false
 
             tBox.orientation = LinearLayout.VERTICAL; tBox.gravity = Gravity.CENTER_HORIZONTAL; tBox.visibility = GONE
-            tBox.minimumWidth = dp(124)
-            tBox.setPadding(dp(10), dp(4), dp(10), dp(4))
+            tBox.minimumWidth = dp(164)
+            tBox.setPadding(dp(18), dp(14), dp(18), dp(12))
+            tBox.background = tSweep
             tBox.addView(tClock, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-            tBox.addView(tLabel, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
-            tBox.addView(tBtns, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+            tBox.addView(tLabel, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(3) })
+            tBox.addView(tBtns, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
             val slot = FrameLayout(c)
             slot.addView(talkRow, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL or Gravity.START))
@@ -478,12 +479,44 @@ class OverlayManager(private val ctx: Context) {
             invalidate()
         }
 
+        private val tSweep = object : Drawable() {
+            private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            private val arcRect = android.graphics.RectF()
+            var progress: Float = 0.7f
+                set(v) { field = v.coerceIn(0f, 1f); invalidateSelf() }
+            var onLight: Boolean = true
+            override fun draw(c: Canvas) {
+                val b = bounds; if (b.isEmpty) return
+                val cx = b.exactCenterX(); val cy = b.exactCenterY()
+                val r = minOf(b.width(), b.height()) * 0.56f
+                val warm = if (onLight) Color.parseColor("#FB923C") else Color.parseColor("#F97316")
+                p.shader = android.graphics.RadialGradient(
+                    cx, cy, r.coerceAtLeast(1f),
+                    intArrayOf(ColorUtils.setAlphaComponent(warm, if (onLight) 0x56 else 0x48), ColorUtils.setAlphaComponent(warm, if (onLight) 0x26 else 0x1E), 0),
+                    floatArrayOf(0f, 0.62f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                arcRect.set(cx - r, cy - r, cx + r, cy + r)
+                val sweep = (progress * 360f).coerceIn(0f, 360f)
+                if (sweep > 1f) c.drawArc(arcRect, -90f, sweep, true, p)
+            }
+            override fun setAlpha(alpha: Int) { p.alpha = alpha; invalidateSelf() }
+            override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf; invalidateSelf() }
+            @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
+        }
+
+        fun setTimerProgress(p: Float) {
+            tSweep.onLight = isLightSurface
+            tSweep.progress = p
+        }
+
         fun setTimer(f: TimerFace) {
-            tLabel.text = f.label
-            tLabel.visibility = if (f.label.isBlank()) GONE else VISIBLE
+            tLabel.text = f.label.ifBlank { "Focus" }
+            tLabel.visibility = VISIBLE
             tClock.text = f.clock
             tPause.text = if (f.paused) "Start" else "Pause"
             tPause.visibility = if (f.done) GONE else VISIBLE
+            tSweep.onLight = isLightSurface
         }
 
         /** Cross-fade between talk and timer faces. Supports immediate setup before addView so there is no first-frame flash. */
@@ -665,7 +698,7 @@ class OverlayManager(private val ctx: Context) {
         v.tv.text = if (timerOnly) "" else "Connecting…"
         v.applyLook(style, WidgetLook.from(prefs.widgets))
         v.setTimer(lastTimer)
-        v.showFace(timerOnly || (timerModeOn && !liveTalking), immediate = true)
+        v.showFace(timerOnly || (timerModeOn && !forceOrbOverTimer), immediate = true)
         val d = if (BlackoutOverlay.black) 0L else dur(540L)
         if (d > 0L) { v.alpha = 0f; v.scaleX = 0.94f; v.scaleY = 0.94f; v.translationY = dp(8).toFloat() }
         if (!runCatching { wm()?.addView(v, v.params) }.isSuccess) return
@@ -674,28 +707,43 @@ class OverlayManager(private val ctx: Context) {
         else if (d > 0L) v.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(d).setInterpolator(EASE_OUT).start()
     }
 
+    @Volatile private var forceOrbOverTimer = false
+
+    /** Explicitly switch between orb overlay and timer overlay while a timer is active. */
+    fun setOverlayFace(showOrb: Boolean) = main.post {
+        forceOrbOverTimer = showOrb
+        syncSlot()
+    }
+
+    fun updateTimerProgress(progress: Float) = main.post {
+        card?.setTimerProgress(progress)
+    }
+
     /** Timer / stopwatch with no Live session running: a timer-only card (same look, same place, same drag). */
     fun ensureMainOverlayForTimer(onEnd: () -> Unit) = main.post {
         if (card == null) addCard(OverlayStyle.from(VaniApp.get(ctx).latestPrefs), onEnd, timerOnly = true)
     }
 
-    /** Live-mode card: orb + live caption, with the timer in the same spot while Vani is idle. */
+    /** Live-mode card: orb + live caption, or pinned timer while a timer is active unless orb is explicitly requested. */
     fun showLive(style: OverlayStyle = OverlayStyle(), onEnd: () -> Unit) = main.post {
         liveTalking = false
         addCard(style, onEnd, timerOnly = false)
     }
 
-    private fun syncSlot() { card?.showFace(timerModeOn && !liveTalking) }
+    private fun syncSlot() {
+        card?.showFace(timerModeOn && !forceOrbOverTimer)
+    }
 
     fun updateMainTimer(visible: Boolean, label: String, clock: String, paused: Boolean, done: Boolean) = main.post {
         val next = TimerFace(label, clock, paused, done)
         val c = card
         if (c != null && !visible && c.timerOnly) {
-            timerModeOn = false; lastTimer = next
+            timerModeOn = false; forceOrbOverTimer = false; lastTimer = next
             hideLiveView()
             return@post
         }
         if (visible == timerModeOn && next == lastTimer && c != null) return@post
+        if (!visible) forceOrbOverTimer = false
         timerModeOn = visible
         lastTimer = next
         if (c == null) return@post
@@ -748,10 +796,12 @@ class OverlayManager(private val ctx: Context) {
         LiveStatus.text.value = text; drawLive(text); BlackoutOverlay.ai(text)
         if (text.startsWith("You:") || text.startsWith("Vani:") || text.startsWith("▶")) {
             main.post {
-                liveTalking = true; syncSlot()
-                main.removeCallbacks(idleToTimer)
-                val holdMs = if (text.startsWith("Vani:")) maxOf(2800L, text.length * 65L) else 3000L
-                if (lastLiveMode != ORB_SPEAKING) main.postDelayed(idleToTimer, holdMs)
+                if (!timerModeOn || forceOrbOverTimer) {
+                    liveTalking = true; syncSlot()
+                    main.removeCallbacks(idleToTimer)
+                    val holdMs = if (text.startsWith("Vani:")) maxOf(2800L, text.length * 65L) else 3000L
+                    if (lastLiveMode != ORB_SPEAKING) main.postDelayed(idleToTimer, holdMs)
+                }
             }
         }
     }
@@ -799,10 +849,12 @@ class OverlayManager(private val ctx: Context) {
         LiveStatus.mode.value = m; lastLiveMode = m
         card?.orb?.mode = m; BlackoutOverlay.mode(m); BlackoutOverlay.speaking(m == ORB_SPEAKING)
         main.post {
-            if (m == ORB_SPEAKING || m == ORB_WORKING) {
-                liveTalking = true; main.removeCallbacks(idleToTimer); syncSlot()
-            } else if (timerModeOn) {
-                main.removeCallbacks(idleToTimer); main.postDelayed(idleToTimer, 2200L)
+            if (!timerModeOn || forceOrbOverTimer) {
+                if (m == ORB_SPEAKING || m == ORB_WORKING) {
+                    liveTalking = true; main.removeCallbacks(idleToTimer); syncSlot()
+                } else if (timerModeOn) {
+                    main.removeCallbacks(idleToTimer); main.postDelayed(idleToTimer, 2200L)
+                }
             }
             hideEdgeGlow()
         }

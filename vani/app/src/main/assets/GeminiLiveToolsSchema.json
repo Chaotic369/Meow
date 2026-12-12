@@ -654,5 +654,61 @@
       },
       "required": ["action"]
     }
+  },
+  {
+    "name": "vani_timer",
+    "description": "Controls Vani's floating timer, stopwatch, blackout mode, solo timer mode, and showing/removing blackout elements (orb, timer, notes, music, clock/hud).",
+    "parameters": {
+      "type": "OBJECT",
+      "properties": {
+        "op": {
+          "type": "STRING",
+          "description": "timer, stopwatch, pause, resume, restart, label, cancel, blackout, blackout_off, solo_timer, show_all, show_orb, hide_orb, show_timer, hide_timer, show_notes, hide_notes, show_music, hide_music, show_hud, or hide_hud"
+        },
+        "seconds": {
+          "type": "STRING",
+          "description": "Duration in seconds when op='timer'"
+        },
+        "label": {
+          "type": "STRING",
+          "description": "Optional timer or stopwatch label"
+        }
+      },
+      "required": ["op"]
+    }
+  },
+  {
+    "name": "vani_todo",
+    "description": "Full control of Vani's Home and Blackout To-Do lists (My Everyday, Weekend Plans, Long Term, and any custom list).",
+    "parameters": {
+      "type": "OBJECT",
+      "properties": {
+        "op": {
+          "type": "STRING",
+          "description": "add, done, undone, toggle, delete, move, list, clear_done, add_list, or delete_list"
+        },
+        "title": {
+          "type": "STRING",
+          "description": "Task title (or task text to match for done/delete/move)"
+        },
+        "list": {
+          "type": "STRING",
+          "description": "List name: everyday (default), weekend, longterm, all, or any custom list name"
+        },
+        "time": {
+          "type": "STRING",
+          "description": "Optional time, e.g. '8:00 PM', '7:30 AM', 'in 30 minutes', or 'morning'"
+        },
+        "day": {
+          "type": "STRING",
+          "description": "Optional day or date, e.g. 'today', 'tomorrow', 'weekend', 'everyday', 'Monday', or 'YYYY-MM-DD'"
+        },
+        "target": {
+          "type": "STRING",
+          "description": "Destination list name when op='move'"
+        }
+      },
+      "required": ["op"]
+    }
   }
 ]

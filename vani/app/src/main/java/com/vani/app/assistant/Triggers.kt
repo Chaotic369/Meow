@@ -185,7 +185,7 @@ RIGHT PLACE FIRST: before typing or sending in any chat, the title on the attach
 DONE MEANS VERIFIED: say a task is done only when the last tool result had ok=true and does not say NOT confirmed, and the attached screen (or the control tool's result text) shows the effect. Otherwise say plainly what you could not confirm and try another way; never say done, ho gaya or kar diya on a guess.
 When you finish a task, say so in one short sentence. If the user says stop or goodbye, call end_session."""
         /** Tools whose result is self-contained: no screen is read or sent after them (saves 0.5 - 2 s per command). */
-        private val CONTROL_ONLY = setOf("system_action", "call", "send_sms", "read_sms", "read_notifications", "read_calendar", "add_event", "remind_me", "dnd_for", "call_log", "redial", "call_back", "answer_call", "end_call", "speaker", "set_ask_before_send", "set_auto_pin_pay", "remember_rule", "forget_rule", "list_rules", "save_password", "set_theme_color", "rename_skill", "save_skill", "task_start", "end_session", "switch_mode", "vani_settings", "device_state", "vani_timer", "window_manage", "list_skills", "forget_skill", "check_downloads")
+        private val CONTROL_ONLY = setOf("system_action", "call", "send_sms", "read_sms", "read_notifications", "read_calendar", "add_event", "remind_me", "dnd_for", "call_log", "redial", "call_back", "answer_call", "end_call", "speaker", "set_ask_before_send", "set_auto_pin_pay", "remember_rule", "forget_rule", "list_rules", "save_password", "set_theme_color", "rename_skill", "save_skill", "task_start", "end_session", "switch_mode", "vani_settings", "device_state", "vani_timer", "vani_todo", "window_manage", "list_skills", "forget_skill", "check_downloads")
         /** Tools after which the executor has already waited for the screen to settle, so one read is enough. */
         private val SETTLED = setOf("tap_node", "tap_element", "tap_coordinates", "double_tap", "type_text", "select_text", "clipboard", "press_key", "hold_element", "scroll", "pinch", "drag", "drag_node", "wait_until", "global_action", "launch_app", "window_manage")
         /** Tools that open a web page or search and need a short extra settle window before reading results. */
@@ -1671,6 +1671,7 @@ When you finish a task, say so in one short sentence. If the user says stop or g
                     "Bare 10 digit numbers are now treated as +$cd numbers."
                 }
                 "vani_timer" -> { desc = "Timer: ${s("op")}"; BlackoutOverlay.command(s("op"), s("seconds"), s("label")) }
+                "vani_todo" -> { desc = "To-do: ${s("op")}"; TodoStore.handle(app, s("op"), s("title"), s("list"), s("time"), s("target"), s("day")) }
                 "end_session" -> { desc = "End session"; scope.launch { delay(2500); finish(null) }; "Ending the session." }
                     "window_manage" -> {
                         val act = s("action").trim()

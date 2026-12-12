@@ -684,6 +684,36 @@ Tools: switch_mode(mode), vani_settings(action,key,value), window_manage(action,
             return runTimer("blackout")
         }
 
+        // 2b. Blackout / overlay item controls: solo timer, show/hide/remove orb, notes, music, clock, timer
+        val inBlk = com.vani.app.executor.BlackoutOverlay.black
+        if (Regex("\\b(solo\\s+(?:the\\s+)?timer|timer\\s+solo|only\\s+show\\s+(?:the\\s+)?timer|show\\s+only\\s+(?:the\\s+)?timer|timer\\s+only|focus\\s+(?:on\\s+)?(?:the\\s+)?timer)\\b").containsMatchIn(norm) ||
+            (inBlk && Regex("\\b(hide|remove|fade\\s+out)\\s+(?:everything|all)\\s+else\\b").containsMatchIn(norm))) {
+            return runTimer("solo_timer")
+        }
+        if (inBlk && Regex("\\b(show\\s+(?:everything|all)|unsolo|exit\\s+solo|bring\\s+everything\\s+back|restore\\s+(?:all|screen))\\b").containsMatchIn(norm)) {
+            return runTimer("show_all")
+        }
+        if (Regex("\\b(show|switch\\s+to|open|display|bring\\s+back)\\s+(?:the\\s+)?(?:ai\\s+|vani\\s+|particle\\s+)?orb(?:\\s+overlay)?\\b").containsMatchIn(norm)) {
+            return runTimer("show_orb")
+        }
+        if (Regex("\\b(hide|remove|dismiss|clear)\\s+(?:the\\s+)?(?:ai\\s+|vani\\s+|particle\\s+)?orb(?:\\s+overlay)?\\b").containsMatchIn(norm)) {
+            return runTimer("hide_orb")
+        }
+        if (Regex("\\b(show|switch\\s+to|back\\s+to|display|bring\\s+back)\\s+(?:the\\s+)?(?:timer|countdown|stopwatch)(?:\\s+overlay)?\\b").containsMatchIn(norm)) {
+            return runTimer("show_timer")
+        }
+        if (inBlk && Regex("\\b(hide|remove)\\s+(?:the\\s+)?(?:timer|countdown|stopwatch)\\b").containsMatchIn(norm)) {
+            return runTimer("hide_timer")
+        }
+        if (inBlk || norm.contains("blackout") || norm.contains("black mode")) {
+            if (Regex("\\b(hide|remove)\\s+(?:the\\s+)?(?:notes?|to\\s*dos?|tasks?)\\b").containsMatchIn(norm)) return runTimer("hide_notes")
+            if (Regex("\\b(show|display|bring\\s+back)\\s+(?:the\\s+)?(?:notes?|to\\s*dos?|tasks?)\\b").containsMatchIn(norm)) return runTimer("show_notes")
+            if (Regex("\\b(hide|remove)\\s+(?:the\\s+)?(?:music|player|song)(?:\\s+card)?\\b").containsMatchIn(norm)) return runTimer("hide_music")
+            if (Regex("\\b(show|display|bring\\s+back)\\s+(?:the\\s+)?(?:music|player|song)(?:\\s+card)?\\b").containsMatchIn(norm)) return runTimer("show_music")
+            if (Regex("\\b(hide|remove)\\s+(?:the\\s+)?(?:clock|time|date|battery|hud|status)\\b").containsMatchIn(norm)) return runTimer("hide_hud")
+            if (Regex("\\b(show|display|bring\\s+back)\\s+(?:the\\s+)?(?:clock|date|battery|hud|status)\\b").containsMatchIn(norm)) return runTimer("show_hud")
+        }
+
         // 3. Stop / Cancel / Pause / Resume / Restart timer or stopwatch
         if (Regex("\\b(stop|cancel|close|end|dismiss|delete|clear|remove)\\b.*\\b(timer|countdown|stopwatch)\\b").containsMatchIn(norm)) {
             return runTimer("cancel")
@@ -719,6 +749,121 @@ Tools: switch_mode(mode), vani_settings(action,key,value), window_manage(action,
                 val lbl = Regex("\\b(?:called|named|labeled)\\s+(.+)$").find(norm)?.groupValues?.get(1)?.trim().orEmpty()
                 return runTimer("timer", sec = totalSec, lbl = lbl)
             }
+        }
+        return false
+    }
+
+    private suspend fun tryTodoCommand(norm: String, rawText: String): Boolean {
+        suspend fun runTodo(op: String, title: String = "", list: String = "", time: String = "", target: String = "", day: String = ""): Boolean {
+            val (_, note) = live.runLocalTool("vani_todo", buildJsonObject {
+                put("op", op)
+                if (title.isNotBlank()) put("title", title)
+                if (list.isNotBlank()) put("list", list)
+                if (time.isNotBlank()) put("time", time)
+                if (target.isNotBlank()) put("target", target)
+                if (day.isNotBlank()) put("day", day)
+            })
+            val clean = note.replace(Regex("^(VERIFIED|UNCONFIRMED|FAILED):\\s*"), "")
+            Log.i(TAG, "Fast-path vani_todo($op, title='$title', list='$list', day='$day', time='$time'): $clean")
+            say(clean)
+            return true
+        }
+
+        fun splitDayAndTime(s: String): Triple<String, String, String> {
+            var body = s.trim()
+            var tm = ""
+            var dy = ""
+            Regex("(?i)\\s+(?:at|by)\\s+(\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?)|\\d{1,2}:\\d{2}|noon|midnight)\\s*$").find(body)?.let { m ->
+                tm = m.groupValues[1].trim()
+                body = body.substring(0, m.range.first).trim()
+            }
+            if (tm.isEmpty()) {
+                Regex("(?i)\\s+(in\\s+\\d+\\s*(?:minutes?|mins?|hours?|hrs?)|in\\s+the\\s+(?:morning|afternoon|evening)|at\\s+night)\\s*$").find(body)?.let { m ->
+                    tm = m.groupValues[1].trim()
+                    body = body.substring(0, m.range.first).trim()
+                }
+            }
+            Regex("(?i)\\s+(?:on\\s+|for\\s+)?(today|tomorrow|tonight|this\\s+weekend|weekend|every\\s*day|daily|next\\s+week|(?:next\\s+|this\\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\\s*$").find(body)?.let { m ->
+                dy = m.groupValues[1].trim()
+                body = body.substring(0, m.range.first).trim()
+            }
+            if (tm.isEmpty()) {
+                Regex("(?i)\\s+(?:at|by)\\s+(\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?)|\\d{1,2}:\\d{2})\\s*$").find(body)?.let { m ->
+                    tm = m.groupValues[1].trim()
+                    body = body.substring(0, m.range.first).trim()
+                }
+            }
+            return Triple(body.ifBlank { s.trim() }, dy, tm)
+        }
+
+        // 1. Create / delete custom list
+        Regex("^(?:create|add|make|new)\\s+(?:a\\s+)?(?:new\\s+)?(?:to\\s*do\\s+|task\\s+)?list\\s+(?:called\\s+|named\\s+)?(.+)$").find(norm)?.let { m ->
+            return runTodo("add_list", list = m.groupValues[1].trim())
+        }
+        Regex("^(?:delete|remove)\\s+(?:the\\s+)?(.+?)\\s+list$").find(norm)?.let { m ->
+            return runTodo("delete_list", list = m.groupValues[1].trim())
+        }
+
+        // 2. Clear completed tasks
+        if (Regex("\\b(clear|delete|remove)\\b.*\\b(completed|done|finished)\\s+(?:to\\s*dos?|tasks?|plans?)").containsMatchIn(norm)) {
+            val listHint = Regex("\\b(?:from|in)\\s+(?:my\\s+)?(.+)$").find(norm)?.groupValues?.get(1)?.trim().orEmpty()
+            return runTodo("clear_done", list = listHint)
+        }
+
+        // 3. Mark done / undone
+        Regex("^(?:mark|check|tick|complete|finish)\\s+(?:task\\s+|to\\s*do\\s+)?(.+?)(?:\\s+as\\s+(?:done|completed|finished)|\\s+done|\\s+off)?$").find(norm)?.let { m ->
+            val q = m.groupValues[1].trim()
+            if (q.isNotEmpty() && (norm.contains("done") || norm.contains("complete") || norm.contains("finish") || norm.startsWith("check off ") || norm.startsWith("tick ") || norm.startsWith("mark "))) {
+                if (norm.contains("undone") || norm.contains("not done")) return runTodo("undone", title = q)
+                return runTodo("done", title = q)
+            }
+        }
+        Regex("^(?:uncheck|untick|reopen)\\s+(?:task\\s+|to\\s*do\\s+)?(.+)$").find(norm)?.let { m ->
+            return runTodo("undone", title = m.groupValues[1].trim())
+        }
+
+        // 4. Move task to another list
+        Regex("^move\\s+(?:task\\s+)?(.+?)\\s+to\\s+(?:my\\s+)?(.+?)(?:\\s+(?:list|tasks?|plans?))?$").find(norm)?.let { m ->
+            if (Regex("\\b(everyday|today|weekend|long\\s*term|list|tasks?|plans?)\\b").containsMatchIn(norm)) {
+                return runTodo("move", title = m.groupValues[1].trim(), target = m.groupValues[2].trim())
+            }
+        }
+
+        // 5. Delete / remove task
+        Regex("^(?:delete|remove)\\s+(?:the\\s+)?(?:task|to\\s*do|plan)\\s+(.+?)(?:\\s+(?:from|in)\\s+(?:my\\s+)?(.+))?$").find(norm)?.let { m ->
+            return runTodo("delete", title = m.groupValues[1].trim(), list = m.groupValues[2].trim())
+        }
+        Regex("^(?:delete|remove)\\s+(.+?)\\s+(?:from|in)\\s+(?:my\\s+)?(everyday|today|weekend|long\\s*term|to\\s*do|tasks?|.+?\\s+list)$").find(norm)?.let { m ->
+            return runTodo("delete", title = m.groupValues[1].trim(), list = m.groupValues[2].trim())
+        }
+
+        // 6. Add task to a named list or built-in bucket
+        Regex("^(?:add|put)\\s+(.+?)\\s+(?:to|in|into|under)\\s+(?:my\\s+)?(.+?)(?:\\s+(?:list|tasks?|plans?))?$").find(norm)?.let { m ->
+            val dest = m.groupValues[2].trim()
+            if (Regex("\\b(to\\s*do|tasks?|everyday|today|day|weekend|long\\s*term|plans?|goals?|list)\\b").containsMatchIn(norm)) {
+                val (t, dy, tm) = splitDayAndTime(m.groupValues[1])
+                return runTodo("add", title = t, list = dest, time = tm, day = dy)
+            }
+        }
+        Regex("^(?:add|new|create)\\s+(?:a\\s+)?(everyday|today|day|weekend|long\\s*term|to\\s*do)\\s+(?:plan|task|item|goal)?\\s*(?:to\\s+|for\\s+)?(.+)$").find(norm)?.let { m ->
+            val (t, dy, tm) = splitDayAndTime(m.groupValues[2])
+            return runTodo("add", title = t, list = m.groupValues[1].trim(), time = tm, day = dy)
+        }
+        Regex("^(?:add|new)\\s+(?:a\\s+)?(?:task|to\\s*do)\\s+(.+)$").find(norm)?.let { m ->
+            val (t, dy, tm) = splitDayAndTime(m.groupValues[1])
+            return runTodo("add", title = t, list = "", time = tm, day = dy)
+        }
+
+        // 7. Read / list tasks
+        if (Regex("\\b(what\\s+are|read|show|list|tell\\s+me)\\b.*\\b(to\\s*dos?|everyday|weekend\\s+plans?|long\\s*term\\s+tasks?|day\\s+tasks?|today\\s*s?\\s+tasks?|my\\s+tasks?)\\b").containsMatchIn(norm) &&
+            !norm.contains("earlier") && !norm.contains("recent") && !norm.contains("saved")) {
+            val l = when {
+                norm.contains("weekend") -> "weekend"
+                norm.contains("long term") || norm.contains("longterm") -> "longterm"
+                norm.contains("all") -> "all"
+                else -> "everyday"
+            }
+            return runTodo("list", list = l)
         }
         return false
     }
@@ -1114,6 +1259,7 @@ Tools: switch_mode(mode), vani_settings(action,key,value), window_manage(action,
         if (tryVaniModeOrSetting(norm)) return
         if (tryWindowCommand(norm)) return
         if (tryTimerOrBlackoutCommand(norm)) return
+        if (tryTodoCommand(norm, text)) return
 
         // 1. Compound local command chaining ("flash on and open camera", "volume up then go home")
         val parts = norm.split(Regex("\\s+(?:and then|then|and)\\s+")).map { it.trim() }.filter { it.isNotEmpty() }

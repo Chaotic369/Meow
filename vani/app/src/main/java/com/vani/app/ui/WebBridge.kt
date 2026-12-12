@@ -1,14 +1,23 @@
 package com.vani.app.ui
 
 import android.Manifest
+import android.app.ActivityManager
+import android.app.AppOpsManager
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.BatteryManager
 import android.os.Build
+import android.os.Environment
 import android.os.PowerManager
+import android.os.StatFs
 import android.provider.Settings
+import java.util.Calendar
 import android.util.Base64
 import android.webkit.JavascriptInterface
 import androidx.core.graphics.drawable.toBitmap
@@ -91,6 +100,91 @@ class WebBridge(private val a: MainActivity) {
             put("active", com.vani.app.assistant.LocalModel.active(app)?.id ?: "")
             putJsonArray("models") { com.vani.app.assistant.LocalModel.profiles(app).forEach { m -> addJsonObject { put("id", m.id); put("name", m.name); put("kind", m.kind); put("streaming", m.streaming) } } }
         }
+
+    private fun screenTimeTodayMs(): Long {
+        val appOps = a.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager ?: return -1L
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), a.packageName)
+        } else {
+            @Suppress("DEPRECATION")
+            appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), a.packageName)
+        }
+        if (mode != AppOpsManager.MODE_ALLOWED) return -1L
+        val usm = a.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return -1L
+        val start = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val now = System.currentTimeMillis()
+        var total = 0L
+        runCatching {
+            val events = usm.queryEvents(start, now)
+            val ev = UsageEvents.Event()
+            var curPkg: String? = null
+            var curStart = -1L
+            while (events.hasNextEvent()) {
+                events.getNextEvent(ev)
+                when (ev.eventType) {
+                    1 -> { // ACTIVITY_RESUMED / MOVE_TO_FOREGROUND
+                        if (curStart > 0L) total += (ev.timeStamp - curStart).coerceIn(0L, 4 * 3_600_000L)
+                        curPkg = ev.packageName
+                        curStart = ev.timeStamp
+                    }
+                    2, 23 -> { // ACTIVITY_PAUSED / ACTIVITY_STOPPED
+                        if (curStart > 0L && ev.packageName == curPkg) {
+                            total += (ev.timeStamp - curStart).coerceIn(0L, 4 * 3_600_000L)
+                            curStart = -1L; curPkg = null
+                        }
+                    }
+                    16, 17 -> { // SCREEN_NON_INTERACTIVE / KEYGUARD_SHOWN
+                        if (curStart > 0L) {
+                            total += (ev.timeStamp - curStart).coerceIn(0L, 4 * 3_600_000L)
+                            curStart = -1L; curPkg = null
+                        }
+                    }
+                }
+            }
+            val interactive = (a.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive == true
+            if (curStart > 0L && interactive) total += (now - curStart).coerceIn(0L, 4 * 3_600_000L)
+        }
+        return total
+    }
+
+    private fun deviceStatsJson() = buildJsonObject {
+        val bm = a.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+        val bi = runCatching { a.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }.getOrNull()
+        val batPct = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
+            ?: run {
+                val lv = bi?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+                val sc = bi?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+                if (lv >= 0 && sc > 0) (lv * 100) / sc else -1
+            }
+        val batStatus = bi?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val batCharging = batStatus == BatteryManager.BATTERY_STATUS_CHARGING || batStatus == BatteryManager.BATTERY_STATUS_FULL
+        val batTempC = (bi?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10.0
+
+        val am = a.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val mi = ActivityManager.MemoryInfo()
+        am.getMemoryInfo(mi)
+        val ramTotal = mi.totalMem
+        val ramAvail = mi.availMem
+        val ramUsed = (ramTotal - ramAvail).coerceAtLeast(0L)
+
+        val st = StatFs(Environment.getDataDirectory().path)
+        val storTotal = st.totalBytes
+        val storAvail = st.availableBytes
+        val storUsed = (storTotal - storAvail).coerceAtLeast(0L)
+
+        val scrMs = screenTimeTodayMs()
+
+        put("batPct", batPct)
+        put("batCharging", batCharging)
+        put("batTempC", batTempC)
+        put("ramUsed", ramUsed)
+        put("ramTotal", ramTotal)
+        put("storUsed", storUsed)
+        put("storTotal", storTotal)
+        put("screenTimeMs", scrMs)
+    }
 
     fun assistantJson(s: AssistantState): JsonElement = buildJsonObject {
         put("listening", s.listening); put("heard", s.heard); put("status", s.status); put("thinking", s.thinking); put("running", s.running)
@@ -271,6 +365,11 @@ class WebBridge(private val a: MainActivity) {
             put("prefs", prefsJson(app.settings.prefs.first())); put("data", dataJson()); put("perms", permsJson())
         }
         "data" -> dataJson()
+        "deviceStats" -> deviceStatsJson()
+        "openUsageSettings" -> { a.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); JsonNull }
+        "todosGet" -> Json.parseToJsonElement(com.vani.app.assistant.TodoStore.jsonString(app))
+        "todosSave" -> Json.parseToJsonElement(com.vani.app.assistant.TodoStore.saveFromUi(app, q["data"]?.toString() ?: "{}"))
+        "todosToggle" -> Json.parseToJsonElement(com.vani.app.assistant.TodoStore.toggleById(app, q.str("id")))
         "instantGet" -> { val (ap, ac, _) = app.repo.snapshot(); com.vani.app.assistant.InstantControls.json(app, ap, ac) }
         "instantSet" -> { com.vani.app.assistant.InstantControls.save(app, q); val (ap, ac, _) = app.repo.snapshot(); com.vani.app.assistant.InstantControls.json(app, ap, ac) }
         "prefs" -> prefsJson(app.settings.prefs.first())
