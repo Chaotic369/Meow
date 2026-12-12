@@ -80,9 +80,9 @@ class OrbView(ctx: Context) : View(ctx) {
         val dt = if (last == 0L) 0.016f else min(0.05f, (now - last) / 1_000_000_000f)
         last = now
         if (!still) t += dt
-        level *= exp(-dt * 4.5f)
+        level *= exp(-dt * 3.4f)
 
-        val k = min(1f, dt * 2.6f)
+        val k = min(1f, dt * 1.55f)
         wL += ((if (mode == 1) 1f else 0f) - wL) * k
         wS += ((if (mode == 2) 1f else 0f) - wS) * k
         wW += ((if (mode == 3) 1f else 0f) - wW) * k
@@ -94,7 +94,7 @@ class OrbView(ctx: Context) : View(ctx) {
         val ink = ColorUtils.blendARGB(baseInk, activeInk, act * 0.8f)
 
         val s = size / 100f
-        val breath = sin(t * 1.25f) * 1.8f
+        val breath = sin(t * 0.9f) * 2.0f
 
         c.save()
         c.translate((width - size) / 2f, (height - size) / 2f)
@@ -103,16 +103,16 @@ class OrbView(ctx: Context) : View(ctx) {
         for (i in dots.indices) {
             val d = dots[i]
             val ang = d.a +
-                (t * d.sp * 0.8f) * wI +
-                (t * d.sp * 1.2f) * wL +
-                (t * (if (d.ri % 2 == 0) 0.85f else -0.65f)) * wW +
-                (t * d.sp * 1.5f) * wS
-            val lw = sin(t * 2.8f - d.ri * 1.05f)
+                (t * d.sp * 0.62f) * wI +
+                (t * d.sp * 0.96f) * wL +
+                (t * (if (d.ri % 2 == 0) 0.65f else -0.5f)) * wW +
+                (t * d.sp * 1.22f) * wS
+            val lw = sin(t * 2.1f - d.ri * 1.0f)
             val rad = d.r0 +
                 (breath * (0.6f + d.ri * 0.25f)) * wI +
-                (lw * (2.6f + d.ri * 0.7f) + level * 5.0f) * wL +
-                (-2.2f + sin(ang * 2f + t * 2.6f + d.ri) * 2.0f) * wW +
-                ((sin(ang * 3f + t * 3.1f) * 3.8f + cos(ang * 2f - t * 2.2f) * 2.4f + level * 4.5f) * (0.6f + d.ri * 0.2f)) * wS
+                (lw * (2.8f + d.ri * 0.7f) + level * 5.0f) * wL +
+                (-2.2f + sin(ang * 2f + t * 2.0f + d.ri) * 2.0f) * wW +
+                ((sin(ang * 3f + t * 2.3f) * 3.8f + cos(ang * 2f - t * 1.7f) * 2.4f + level * 4.5f) * (0.6f + d.ri * 0.2f)) * wS
             val ws = 0.5f + 0.5f * cos(ang - t * 2.8f - d.ri * 0.6f)
             val sz = d.sz * (1f + wL * maxOf(0f, lw) * 0.30f + wW * ws * 0.42f + wS * 0.25f + level * 0.35f)
             val al = (d.al * (0.9f + 0.22f * act + wW * ws * 0.5f + wL * maxOf(0f, lw) * 0.35f + level * 0.25f)).coerceIn(0f, 1f)

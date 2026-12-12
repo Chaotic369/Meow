@@ -189,7 +189,7 @@ class OverlayManager(private val ctx: Context) {
         private const val SVG_MIC = "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"
         private const val TAP_WINDOW_MS = 600L
         private const val TAPS_FOR_BLACKOUT = 4
-        private val EASE_OUT = PathInterpolator(0.22f, 1f, 0.36f, 1f)
+        private val EASE_OUT = PathInterpolator(0.16f, 1f, 0.3f, 1f)
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -255,10 +255,20 @@ class OverlayManager(private val ctx: Context) {
 
     // ------------------------------------------------------------------ pill / recorder / floating button
 
+    private fun fadeRemove(v: View?, ms: Long = 380L) {
+        if (v == null) return
+        v.animate().cancel()
+        val d = dur(ms)
+        if (d == 0L) { runCatching { wm()?.removeView(v) }; return }
+        v.animate().alpha(0f).scaleX(0.94f).scaleY(0.94f).setDuration(d).setInterpolator(EASE_OUT)
+            .withEndAction { runCatching { wm()?.removeView(v) } }.start()
+    }
+
     /** Pass null to hide. Shows text and a Stop control that aborts the running action immediately. */
     fun showPill(text: String?) = main.post {
-        pill?.let { runCatching { wm()?.removeView(it) } }; pill = null
-        if (text == null || !canDraw()) return@post
+        val prev = pill; pill = null
+        if (text == null || !canDraw()) { fadeRemove(prev); return@post }
+        prev?.let { it.animate().cancel(); runCatching { wm()?.removeView(it) } }
         val row = LinearLayout(svc ?: ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             background = GradientDrawable().apply { cornerRadius = dp(999).toFloat(); setColor(Color.WHITE) }
@@ -272,17 +282,17 @@ class OverlayManager(private val ctx: Context) {
             addView(chip("Stop").apply { setOnClickListener { VaniApp.get(ctx).controller.stop() } })
         }
         val wrap = shadowWrap(row)
-        val d = dur(320L)
-        if (d > 0L) { wrap.alpha = 0f; wrap.translationY = -dp(8).toFloat() }
+        val d = dur(500L)
+        if (d > 0L) { wrap.alpha = 0f; wrap.scaleX = 0.95f; wrap.scaleY = 0.95f; wrap.translationY = -dp(12).toFloat() }
         if (runCatching { wm()?.addView(wrap, lp(Gravity.TOP or Gravity.CENTER_HORIZONTAL, dp(38))) }.isSuccess) {
             pill = wrap
-            if (d > 0L) wrap.animate().alpha(1f).translationY(0f).setDuration(d).setInterpolator(EASE_OUT).start()
+            if (d > 0L) wrap.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(d).setInterpolator(EASE_OUT).start()
         }
     }
 
     /** Recorder bubble: draggable, tap to finish recording. */
     fun showRecorder(onStop: () -> Unit, countText: () -> String) = main.post {
-        bubble?.let { runCatching { wm()?.removeView(it) } }; bubble = null; bubbleText = null
+        bubble?.let { it.animate().cancel(); runCatching { wm()?.removeView(it) } }; bubble = null; bubbleText = null
         if (!canDraw()) return@post
         val tv = chip("● ${countText()} · Tap to stop", bg = Color.WHITE, fg = Color.parseColor("#111827")).apply {
             applyShadow(this, 9)
@@ -302,15 +312,21 @@ class OverlayManager(private val ctx: Context) {
                 MotionEvent.ACTION_UP -> if (!moved) onStop()
             }; true
         }
-        runCatching { wm()?.addView(wrap, p); bubble = wrap; bubbleText = tv }
+        val d = dur(480L)
+        if (d > 0L) { wrap.alpha = 0f; wrap.scaleX = 0.92f; wrap.scaleY = 0.92f }
+        if (runCatching { wm()?.addView(wrap, p) }.isSuccess) {
+            bubble = wrap; bubbleText = tv
+            if (d > 0L) wrap.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(d).setInterpolator(EASE_OUT).start()
+        }
     }
     fun updateRecorder(text: String) = main.post { bubbleText?.text = "● $text · Tap to stop" }
-    fun hideRecorder() = main.post { bubble?.let { runCatching { wm()?.removeView(it) } }; bubble = null; bubbleText = null }
+    fun hideRecorder() = main.post { val prev = bubble; bubble = null; bubbleText = null; fadeRemove(prev) }
 
     /** Persistent floating mic button trigger. */
     fun showFloatingButton(on: Boolean) = main.post {
-        floatBtn?.let { runCatching { wm()?.removeView(it) } }; floatBtn = null
-        if (!on || !canDraw()) return@post
+        val prev = floatBtn; floatBtn = null
+        if (!on || !canDraw()) { fadeRemove(prev); return@post }
+        prev?.let { it.animate().cancel(); runCatching { wm()?.removeView(it) } }
         val c = svc ?: ctx
         val btn = FrameLayout(c).apply {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) }
@@ -323,8 +339,8 @@ class OverlayManager(private val ctx: Context) {
         }
         val wrap = shadowWrap(btn, 10, 10, 12)
         val p = lp(Gravity.CENTER_VERTICAL or Gravity.END, 0).apply { x = dp(4) }
-        val d = dur(320L)
-        if (d > 0L) { wrap.alpha = 0f; wrap.scaleX = 0.9f; wrap.scaleY = 0.9f }
+        val d = dur(500L)
+        if (d > 0L) { wrap.alpha = 0f; wrap.scaleX = 0.88f; wrap.scaleY = 0.88f }
         if (runCatching { wm()?.addView(wrap, p) }.isSuccess) {
             floatBtn = wrap
             if (d > 0L) wrap.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(d).setInterpolator(EASE_OUT).start()
@@ -481,7 +497,7 @@ class OverlayManager(private val ctx: Context) {
             if (!immediate && want[v] == show && ((v.visibility == VISIBLE) == show)) return
             want[v] = show
             v.animate().cancel()
-            val d = if (immediate) 0L else dur(if (show) 360L else 280L)
+            val d = if (immediate) 0L else dur(if (show) 520L else 420L)
             if (d == 0L) {
                 settle(v)
                 return
@@ -567,7 +583,7 @@ class OverlayManager(private val ctx: Context) {
             val sc = if (on) (dp(48).toFloat() / maxOf(width, height).coerceAtLeast(dp(48))).coerceIn(0.24f, 0.55f) else 1f
             val al = if (on) 0.88f else 1f
             animate().cancel()
-            val d = dur(280L)
+            val d = dur(420L)
             if (d > 0L) animate().scaleX(sc).scaleY(sc).alpha(al).setDuration(d).setInterpolator(EASE_OUT).start()
             else { scaleX = sc; scaleY = sc; alpha = al }
         }
@@ -618,24 +634,24 @@ class OverlayManager(private val ctx: Context) {
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, overlayType(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or SHOW_LOCKED, PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; y = dp(42) }
-        val d = dur(300L)
-        if (d > 0L) { wrap.alpha = 0f; wrap.scaleX = 0.88f; wrap.scaleY = 0.88f }
+        val d = dur(440L)
+        if (d > 0L) { wrap.alpha = 0f; wrap.scaleX = 0.86f; wrap.scaleY = 0.86f; wrap.translationY = dp(18).toFloat() }
         if (runCatching { wm()?.addView(wrap, tp) }.isSuccess) {
             dragTarget = wrap
             dragBtn = t
-            if (d > 0L) wrap.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(d).setInterpolator(EASE_OUT).start()
+            if (d > 0L) wrap.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(d).setInterpolator(EASE_OUT).start()
         }
     }
     private fun setTargetHot(on: Boolean) {
         val t = dragBtn ?: return
         (t.background as? GradientDrawable)?.setColor(if (on) Color.parseColor("#FEE2E2") else Color.WHITE)
         t.setTextColor(if (on) Color.parseColor("#DC2626") else Color.parseColor("#111827"))
-        val d = dur(240L)
-        val sc = if (on) 1.08f else 1f
+        val d = dur(360L)
+        val sc = if (on) 1.09f else 1f
         t.animate().cancel()
         if (d > 0L) t.animate().scaleX(sc).scaleY(sc).setDuration(d).setInterpolator(EASE_OUT).start() else { t.scaleX = sc; t.scaleY = sc }
     }
-    private fun removeDragTarget() { dragTarget?.let { t -> t.animate().cancel(); runCatching { wm()?.removeView(t) } }; dragTarget = null; dragBtn = null }
+    private fun removeDragTarget() { val prev = dragTarget; dragTarget = null; dragBtn = null; fadeRemove(prev, 320L) }
 
     // ---- creating / removing the card ----
     private fun addCard(style: OverlayStyle, onEnd: () -> Unit, timerOnly: Boolean) {
@@ -650,12 +666,12 @@ class OverlayManager(private val ctx: Context) {
         v.applyLook(style, WidgetLook.from(prefs.widgets))
         v.setTimer(lastTimer)
         v.showFace(timerOnly || (timerModeOn && !liveTalking), immediate = true)
-        val d = if (BlackoutOverlay.black) 0L else dur(380L)
-        if (d > 0L) { v.alpha = 0f; v.scaleX = 0.94f; v.scaleY = 0.94f }
+        val d = if (BlackoutOverlay.black) 0L else dur(540L)
+        if (d > 0L) { v.alpha = 0f; v.scaleX = 0.94f; v.scaleY = 0.94f; v.translationY = dp(8).toFloat() }
         if (!runCatching { wm()?.addView(v, v.params) }.isSuccess) return
         card = v
         if (BlackoutOverlay.black) v.visibility = View.INVISIBLE
-        else if (d > 0L) v.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(d).setInterpolator(EASE_OUT).start()
+        else if (d > 0L) v.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(d).setInterpolator(EASE_OUT).start()
     }
 
     /** Timer / stopwatch with no Live session running: a timer-only card (same look, same place, same drag). */
@@ -702,9 +718,9 @@ class OverlayManager(private val ctx: Context) {
 
     private fun hideLiveView() = main.post {
         val v = card ?: return@post
-        val d = dur(300L)
+        val d = dur(460L)
         if (d == 0L) { removeLiveNow(); return@post }
-        v.animate().alpha(0f).scaleX(0.95f).scaleY(0.95f).setDuration(d).setInterpolator(EASE_OUT)
+        v.animate().alpha(0f).scaleX(0.94f).scaleY(0.94f).translationY(dp(6).toFloat()).setDuration(d).setInterpolator(EASE_OUT)
             .withEndAction { if (card === v) removeLiveNow() else runCatching { wm()?.removeView(v) } }.start()
     }
 
@@ -747,12 +763,12 @@ class OverlayManager(private val ctx: Context) {
         if (on) {
             v.visibility = View.INVISIBLE
         } else {
-            val d = dur(340L)
+            val d = dur(500L)
             if (d == 0L) {
-                v.alpha = 1f; v.scaleX = 1f; v.scaleY = 1f; v.visibility = View.VISIBLE
+                v.alpha = 1f; v.scaleX = 1f; v.scaleY = 1f; v.translationY = 0f; v.visibility = View.VISIBLE
             } else {
-                v.alpha = 0f; v.scaleX = 0.96f; v.scaleY = 0.96f; v.visibility = View.VISIBLE
-                v.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(d).setInterpolator(EASE_OUT).start()
+                v.alpha = 0f; v.scaleX = 0.95f; v.scaleY = 0.95f; v.translationY = dp(6).toFloat(); v.visibility = View.VISIBLE
+                v.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setDuration(d).setInterpolator(EASE_OUT).start()
             }
         }
     }
