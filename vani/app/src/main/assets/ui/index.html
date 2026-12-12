@@ -575,169 +575,199 @@ html.tint #bgfx,html.tint #edgefx,html.tint::before{filter:hue-rotate(var(--hue)
 .cpgr{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;justify-items:center}
 .cps{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(127,127,127,.5)}
 .cps:active{transform:none}
-.cpem{grid-column:1/-1;font-size:12px;opacity:.5}
-/* minimalist static theme: zero animations, zero ambient glows, zero black hole */
+.cpem{grid-column:1/-1;font-size:12px;opacity:.55}
+/* white minimalist static theme: zero animations, zero ambient glows, zero black hole */
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html::before,html::after,body::before,body::after,#edgefx,#bgfx{display:none!important;content:none!important;background:none!important;box-shadow:none!important;filter:none!important}
-:root{--bg:#000000;--sf:#0d0d10;--card:#0d0d10;--ctl:#17171c;--ctl2:#222229;--on:#f4f4f6;--on2:#8b8b96;--on3:#575761;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--shell:#000000;--ac:#e879f9;--ac-fg:#111113;--ac2:color-mix(in srgb,var(--ac) 20%,#141418);--pr:var(--ac);--red:var(--ac);--pu:var(--ac);--pu2:var(--ac2);--grn:#4ade80;--amb:#fbbf24;--bad:#f87171}
-:root[data-theme=light]{--bg:#f7f7f8;--sf:#ffffff;--card:#ffffff;--ctl:#f0f0f3;--ctl2:#e4e4e8;--on:#111113;--on2:#6c6c75;--on3:#9b9ba4;--line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.16);--shell:#f7f7f8;--ac2:color-mix(in srgb,var(--ac) 16%,#ffffff);--grn:#16a34a;--amb:#d97706;--bad:#dc2626}
-html,body,html body #ph{background:var(--bg)!important;color:var(--on)!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
-html body #ph .scr{background:var(--bg)!important;color:var(--on)!important}
+:root,:root[data-theme=light],:root[data-theme=dark]{--bg:#ffffff;--sf:#ffffff;--card:#ffffff;--ctl:#f5f6f8;--ctl2:#ebedf2;--on:#141416;--on2:#6e717a;--on3:#9ca0aa;--line:#eceef2;--line2:#dcdfe6;--shell:#ffffff;--ac:#18181b;--ac-fg:#ffffff;--ac2:#f2f3f6;--pr:var(--ac);--red:var(--ac);--pu:var(--ac);--pu2:var(--ac2);--grn:#16a34a;--amb:#d97706;--bad:#dc2626}
+html,body,html body #ph{background:var(--bg)!important;color:var(--on)!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13.5px;line-height:19px;-webkit-font-smoothing:antialiased}
+html body #ph .scr{background:var(--bg)!important;color:var(--on)!important;padding-top:0!important}
 html body #ph button:active,html body #ph .btn:active,html body #ph .chip:active{transform:none!important;filter:none!important}
-html body #ph .mut{color:var(--on2)!important;font-size:12px;line-height:17px}
-html body #ph .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--on2)}
-html body #ph h3{font-size:12px!important;font-weight:600!important;letter-spacing:.07em;text-transform:uppercase;color:var(--on2)!important;margin:6px 2px 2px!important}
-html body #ph .albl,html body #ph .pmh{font-size:11px!important;font-weight:600!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--on2)!important;-webkit-text-fill-color:var(--on2)!important;margin:8px 2px 2px!important}
+html body #ph .mut{color:var(--on2)!important;font-size:11.5px;line-height:16px}
+html body #ph .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--on2)}
+html body #ph h3{font-size:11px!important;font-weight:600!important;letter-spacing:.05em;text-transform:uppercase;color:var(--on2)!important;margin:4px 2px 2px!important}
+html body #ph .albl,html body #ph .pmh{font-size:10.5px!important;font-weight:600!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--on2)!important;-webkit-text-fill-color:var(--on2)!important;margin:6px 2px 2px!important}
+/* clean white top headers */
+html body #ph .bar{display:flex!important;align-items:center;gap:8px;min-height:46px;padding:max(env(safe-area-inset-top,0px) + 10px,12px) 16px 10px!important;background:#fff!important;border-bottom:1px solid var(--line)!important}
+html body #ph .bar h1{display:block!important;flex:1;min-width:0;font-size:17px!important;line-height:22px!important;font-weight:600!important;letter-spacing:-.01em;color:var(--on)!important}
+html body #ph .bar h1::before{display:none!important}
+html body #ph .bar p{display:none!important}
 /* cards, buttons, chips, inputs */
-html body #ph .card,html body #ph .acard,html body #ph .propc,html body #ph .icn{background:var(--sf)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;padding:14px;gap:10px}
-html body #ph .btn{background:var(--on)!important;color:var(--bg)!important;border:1px solid var(--on)!important;border-radius:12px!important;padding:11px 16px!important;font-size:13.5px!important;font-weight:600!important;box-shadow:none!important;letter-spacing:.01em}
-html body #ph .btn:active{opacity:.85}
+html body #ph .card,html body #ph .acard,html body #ph .propc,html body #ph .icn{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;padding:12px;gap:8px}
+html body #ph .btn{background:var(--on)!important;color:#fff!important;border:1px solid var(--on)!important;border-radius:10px!important;padding:9px 14px!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important}
+html body #ph .btn:active{opacity:.82}
 html body #ph .btn.g{background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line)!important}
-html body #ph .btn.d{background:transparent!important;color:var(--bad)!important;border:1px solid transparent!important;padding:8px 12px!important;font-size:12.5px!important}
-html body #ph .btn:disabled{opacity:.38!important}
-html body #ph .btn.dl{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 10px!important;line-height:1.25}
+html body #ph .btn.d{background:transparent!important;color:var(--bad)!important;border:1px solid transparent!important;padding:6px 10px!important;font-size:12px!important}
+html body #ph .btn:disabled{opacity:.35!important}
+html body #ph .btn.dl{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 10px!important;line-height:1.2}
 html body #ph .btn.dl>span{display:inline-flex;align-items:center;justify-content:center;gap:5px}
-html body #ph .btn.dl small{display:block;font-size:10.5px;font-weight:400;opacity:.7}
-html body #ph .chip{background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line)!important;border-radius:999px!important;padding:7px 13px!important;font-size:12.5px!important;font-weight:500!important;box-shadow:none!important}
-html body #ph .chip.p{background:var(--ac)!important;color:var(--ac-fg,#111)!important;border-color:var(--ac)!important;font-weight:600!important}
+html body #ph .btn.dl small{display:block;font-size:10px;font-weight:400;opacity:.72}
+html body #ph .chip{background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line)!important;border-radius:999px!important;padding:5px 11px!important;font-size:12px!important;font-weight:500!important;box-shadow:none!important}
+html body #ph .chip.p{background:var(--on)!important;color:#fff!important;border-color:var(--on)!important;font-weight:600!important}
 html body #ph .chip.g{background:var(--ctl)!important;color:var(--on2)!important}
 html body #ph .chip:active{background:var(--ctl2)!important}
-html body #ph .f,html body #ph select.f,html body #ph textarea.f{background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line)!important;border-radius:11px!important;padding:10px 13px!important;font-size:13.5px!important;box-shadow:none!important}
-html body #ph .f:focus,html body #ph textarea.f:focus{border-color:var(--line2)!important;background:var(--ctl)!important}
-html body #ph input::placeholder,html body #ph textarea::placeholder{color:var(--on3)!important;font-size:13px!important}
-/* bottom navigation */
-html body #ph nav,html body #ph #nv{height:60px!important;background:var(--bg)!important;border-top:1px solid var(--line)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html body #ph #nv button{position:relative;gap:3px;font-size:10.5px;font-weight:500;color:var(--on2)!important}
-html body #ph #nv button b svg.i{width:20px;height:20px;stroke-width:1.8}
-html body #ph #nv button.on{color:var(--on)!important}
+html body #ph .f,html body #ph select.f,html body #ph textarea.f{background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line)!important;border-radius:9px!important;padding:8px 11px!important;font-size:13px!important;box-shadow:none!important}
+html body #ph .f:focus,html body #ph textarea.f:focus{border-color:var(--on)!important;background:#fff!important}
+html body #ph input::placeholder,html body #ph textarea::placeholder{color:var(--on3)!important;font-size:12.5px!important}
+/* compact bottom navigation */
+html body #ph nav,html body #ph #nv{height:56px!important;background:#fff!important;border-top:1px solid var(--line)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #ph #nv button{position:relative;gap:2px;font-size:10.5px;font-weight:500;color:var(--on3)!important}
+html body #ph #nv button b svg.i{width:19px;height:19px;stroke-width:1.75}
+html body #ph #nv button.on{color:var(--on)!important;font-weight:600}
 html body #ph #nv button.on *{color:var(--on)!important;stroke:var(--on)!important}
 html body #ph #nv button.on b{transform:none!important}
-html body #ph #nv button.on::before{content:"";position:absolute;top:0;left:50%;width:22px;height:2px;margin-left:-11px;border-radius:2px;background:var(--ac)!important}
+html body #ph #nv button.on::before{content:"";position:absolute;top:0;left:50%;width:20px;height:2px;margin-left:-10px;border-radius:2px;background:var(--on)!important}
 /* home screen */
-html body #ph #home .body{padding:max(env(safe-area-inset-top,0px) + 20px,24px) 20px 24px!important;gap:14px!important;justify-content:flex-start}
-html body #ph #home .orbw{padding:11vh 0 1vh!important}
-html body #ph #home #orb{width:116px!important;height:116px!important;border-radius:50%!important;background:var(--sf)!important;border:1px solid var(--line2)!important;color:var(--on)!important;display:grid!important;place-items:center!important;box-shadow:none!important;filter:none!important}
-html body #ph #home #orb i{width:56px;height:56px;display:grid;place-items:center;background:transparent!important}
-html body #ph #home #orb i svg.i{width:28px;height:28px;stroke-width:1.75}
-html body #ph #home #orb.live,html body #ph.liveon #home #orb{border-color:var(--ac)!important;color:var(--ac)!important;background:color-mix(in srgb,var(--ac) 10%,var(--sf))!important}
-html body #ph.speaking #home #orb{border-width:1.5px!important;border-color:var(--ac)!important;color:var(--ac)!important}
-html body #ph #home #stat{display:block!important;font-size:12px!important;color:var(--on2)!important;letter-spacing:.02em;min-height:18px;margin-top:-2px}
+html body #ph #home .body{padding:14px 16px 20px!important;gap:12px!important;justify-content:flex-start}
+html body #ph #home .orbw{padding:7vh 0 0!important}
+html body #ph #home #orb{width:104px!important;height:104px!important;border-radius:50%!important;background:#fff!important;border:1.5px solid var(--line2)!important;color:var(--on)!important;display:grid!important;place-items:center!important;box-shadow:0 4px 16px rgba(0,0,0,.04)!important;filter:none!important}
+html body #ph #home #orb i{width:48px;height:48px;display:grid;place-items:center;background:transparent!important}
+html body #ph #home #orb i svg.i{width:26px;height:26px;stroke-width:1.75}
+html body #ph #home #orb.live,html body #ph.liveon #home #orb{border-color:var(--ac)!important;color:var(--ac)!important;background:color-mix(in srgb,var(--ac) 7%,#fff)!important}
+html body #ph.speaking #home #orb{border-width:2px!important;border-color:var(--ac)!important;color:var(--ac)!important}
+html body #ph #home #stat{display:block!important;font-size:12px!important;color:var(--on2)!important;min-height:16px;margin-top:-2px}
 html body #ph #home #lcap,html body #ph #home .lcap{display:none!important}
-html body #ph #home #htx{min-height:48px;padding:0 12px}
-html body #ph #home #htx .cap{font-size:16px;line-height:1.45;font-weight:400;text-shadow:none!important}
+html body #ph #home #htx{min-height:40px;padding:0 10px}
+html body #ph #home #htx .cap{font-size:15px;line-height:1.4;font-weight:400;text-shadow:none!important}
 html body #ph #home #htx .cap.hu{color:var(--on2)}
 html body #ph #home #htx .cap.hv{color:var(--on)}
-html body #ph #home #livebtn{width:100%;height:46px;background:var(--sf)!important;color:var(--on)!important;border:1px solid var(--line2)!important;border-radius:12px!important;font-size:13.5px!important;font-weight:500!important;padding:0 16px!important}
-html body #ph.liveon #home #livebtn{border-color:var(--ac)!important;color:var(--ac)!important;background:color-mix(in srgb,var(--ac) 8%,var(--sf))!important}
-html body #ph #home .card{background:var(--sf)!important;border:1px solid var(--line)!important;border-radius:14px!important;padding:14px!important;margin:0!important}
+html body #ph #home #livebtn{width:100%;height:42px;background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line2)!important;border-radius:10px!important;font-size:13px!important;font-weight:600!important;padding:0 14px!important}
+html body #ph.liveon #home #livebtn{border-color:var(--ac)!important;color:var(--ac-fg)!important;background:var(--ac)!important}
+html body #ph #home .card{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:12px!important;margin:0!important}
 html body #ph #home .card>*+*{border-top:0;padding-top:0;margin-top:0}
 /* actions & controls screen */
-html body #ph #acts{padding-top:max(env(safe-area-inset-top,0px) + 14px,18px)!important;overflow-y:auto;overflow-x:hidden}
-html body #ph #actTabs{margin:0 16px 12px!important;padding:3px!important;gap:3px!important;background:var(--sf)!important;border:1px solid var(--line)!important;border-radius:11px!important;display:flex}
-html body #ph #actTabs .chip{flex:1;padding:8px 10px!important;border-radius:8px!important;background:transparent!important;border:0!important;color:var(--on2)!important;font-size:13px!important;font-weight:500!important;box-shadow:none!important}
-html body #ph #actTabs .chip.p{background:var(--ctl2)!important;color:var(--on)!important;font-weight:600!important}
-html body #ph #acts #aq{display:block;width:calc(100% - 32px)!important;margin:0 16px 10px!important;padding:10px 14px!important;border-radius:11px!important;background:var(--sf)!important;border:1px solid var(--line)!important;color:var(--on)!important;font-size:13.5px!important}
-html body #ph #acts #apps{padding:0 16px 8px!important;gap:8px!important}
+html body #ph #acts{overflow-y:auto;overflow-x:hidden}
+html body #ph #actTabs{margin:10px 16px 8px!important;padding:3px!important;gap:3px!important;background:var(--ctl)!important;border:1px solid var(--line)!important;border-radius:10px!important;display:flex}
+html body #ph #actTabs .chip{flex:1;padding:6px 8px!important;border-radius:7px!important;background:transparent!important;border:0!important;color:var(--on2)!important;font-size:12.5px!important;font-weight:500!important;box-shadow:none!important}
+html body #ph #actTabs .chip.p{background:#fff!important;color:var(--on)!important;font-weight:600!important;box-shadow:0 1px 3px rgba(0,0,0,.06)!important}
+html body #ph #acts #aq{display:block;width:calc(100% - 32px)!important;margin:0 16px 8px!important;padding:8px 12px!important;border-radius:9px!important;background:var(--ctl)!important;border:1px solid var(--line)!important;color:var(--on)!important;font-size:13px!important}
+html body #ph #acts #apps{padding:0 16px 6px!important;gap:6px!important}
 html body #ph #acts .acard{padding:0!important;gap:0!important;overflow:hidden}
-html body #ph #acts .ahead{padding:12px 14px!important;gap:12px!important;background:transparent!important}
-html body #ph #acts .ahead b{font-size:14px!important;font-weight:500!important;color:var(--on)!important}
-html body #ph #acts .ahead .mono{font-size:11px!important;color:var(--on2)!important}
-html body #ph #acts .appic{width:36px!important;height:36px!important;border-radius:9px!important;background:var(--ctl)!important;overflow:hidden!important}
-html body #ph #acts .appic svg.i{width:18px!important;height:18px!important;color:var(--on2)!important}
-html body #ph #acts .ahead .cnt{min-width:26px;padding:3px 8px!important;font-size:11.5px!important;font-weight:600!important;background:var(--ctl)!important;color:var(--on2)!important;border:0!important}
-html body #ph #acts .abody{padding:0 14px 14px!important;gap:10px!important;border-top:1px solid var(--line);padding-top:12px!important}
-html body #ph #acts .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
-html body #ph #acts .agrid .chip{justify-content:flex-start;text-align:left;white-space:normal;border-radius:10px!important;padding:10px 12px!important;min-height:42px;background:var(--ctl)!important;border:1px solid var(--line)!important}
-html body #ph #acts .agrid .chip svg.i{color:var(--on2)!important;width:13px!important;height:13px!important}
-html body #ph #acts .pi{display:flex;align-items:center;gap:10px;padding:10px 12px!important;border-radius:12px!important;background:var(--sf)!important;border:1px solid var(--line)!important;width:100%}
-html body #ph #acts .acx{padding:8px 16px 24px!important;gap:10px!important}
-html body #ph #acts .acx .card.hist{padding:12px 14px!important;font-size:13px!important;gap:8px!important}
-html body #ph #ctlPg{padding:0 16px 24px!important;gap:10px!important}
+html body #ph #acts .ahead{padding:9px 12px!important;gap:10px!important;background:transparent!important}
+html body #ph #acts .ahead b{font-size:13.5px!important;font-weight:500!important;color:var(--on)!important}
+html body #ph #acts .ahead .mono{font-size:10.5px!important;color:var(--on2)!important}
+html body #ph #acts .appic{width:32px!important;height:32px!important;border-radius:8px!important;background:var(--ctl)!important;overflow:hidden!important}
+html body #ph #acts .appic svg.i{width:16px!important;height:16px!important;color:var(--on2)!important}
+html body #ph #acts .ahead .cnt{min-width:24px;padding:2px 7px!important;font-size:11px!important;font-weight:600!important;background:var(--ctl)!important;color:var(--on2)!important;border:0!important}
+html body #ph #acts .abody{padding:10px 12px 12px!important;gap:8px!important;border-top:1px solid var(--line)}
+html body #ph #acts .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}
+html body #ph #acts .agrid .chip{justify-content:flex-start;text-align:left;white-space:normal;border-radius:9px!important;padding:8px 10px!important;min-height:36px;background:var(--ctl)!important;border:1px solid var(--line)!important}
+html body #ph #acts .agrid .chip svg.i{color:var(--on2)!important;width:12px!important;height:12px!important}
+html body #ph #acts .pi{display:flex;align-items:center;gap:10px;padding:8px 10px!important;border-radius:10px!important;background:#fff!important;border:1px solid var(--line)!important;width:100%}
+html body #ph #acts .acx{padding:6px 16px 20px!important;gap:8px!important}
+html body #ph #acts .acx .card.hist{padding:10px 12px!important;font-size:12.5px!important;gap:6px!important}
+html body #ph #ctlPg{padding:0 16px 20px!important;gap:8px!important}
 html body #ph #ctlPg .icq{padding:0}
-html body #ph #ctlPg .icq .f{width:100%;background:var(--sf)!important}
-html body #ph #insL{background:var(--sf)!important;border:1px solid var(--line)!important;border-radius:14px!important;overflow:hidden}
-html body #ph .icr{background:transparent!important;border-bottom:1px solid var(--line)!important;padding:0 12px!important}
+html body #ph #ctlPg .icq .f{width:100%;background:var(--ctl)!important}
+html body #ph #insL{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important;overflow:hidden}
+html body #ph .icr{background:#fff!important;border-bottom:1px solid var(--line)!important;padding:0 12px!important}
 html body #ph .icr:last-child{border-bottom:0!important}
-html body #ph .icr.open{background:var(--ctl)!important}
-html body #ph .ich{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 0;font-size:13px;cursor:pointer}
+html body #ph .icr.open{background:#fafbfc!important}
+html body #ph .ich{display:flex;align-items:center;gap:8px;min-height:38px;padding:5px 0;font-size:12.5px;cursor:pointer}
 html body #ph .ich b{font-weight:500;color:var(--on);white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
-html body #ph .icr.off .ich b{color:var(--on2)}
-html body #ph .ich>.sp{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--on2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html body #ph .ich .chip{padding:4px 10px!important;font-size:11px!important;border-radius:999px!important;background:var(--ctl)!important;color:var(--on2)!important;border:1px solid var(--line)!important}
-html body #ph .ich .chip.p{background:rgba(74,222,128,.14)!important;color:var(--grn)!important;border-color:transparent!important}
-html body #ph .icb{display:flex;flex-direction:column;gap:8px;padding:4px 0 12px}
-html body #ph .icw{display:flex;flex-wrap:wrap;gap:6px}
-html body #ph .icw .chip{padding:4px 10px!important;font-size:11.5px!important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-html body #ph .icx{background:none;border:0;color:var(--on2);margin-left:4px;padding:0 2px;font-size:13px}
+html body #ph .icr.off .ich b{color:var(--on3)}
+html body #ph .ich>.sp{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--on2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #ph .ich .chip{padding:3px 9px!important;font-size:10.5px!important;border-radius:999px!important;background:var(--ctl)!important;color:var(--on2)!important;border:1px solid var(--line)!important}
+html body #ph .ich .chip.p{background:rgba(22,163,74,.12)!important;color:var(--grn)!important;border-color:transparent!important}
+html body #ph .icb{display:flex;flex-direction:column;gap:7px;padding:4px 0 10px}
+html body #ph .icw{display:flex;flex-wrap:wrap;gap:5px}
+html body #ph .icw .chip{padding:3px 9px!important;font-size:11px!important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+html body #ph .icx{background:none;border:0;color:var(--on2);margin-left:3px;padding:0 2px;font-size:12px}
 /* chat screen */
-html body #ph #chat{padding-top:max(env(safe-area-inset-top,0px) + 10px,14px)!important}
-html body #ph #chat .bar{display:flex;justify-content:flex-end;min-height:0;padding:4px 16px 4px!important;border:0}
-html body #ph #cclr{padding:6px 12px!important;font-size:12px!important;background:var(--sf)!important}
-html body #ph #msgs{gap:10px!important;padding:8px 16px 12px!important}
-html body #ph #msgs .m{max-width:84%!important;padding:10px 14px!important;border-radius:14px!important;font-size:14px!important;line-height:20px!important;box-shadow:none!important}
+html body #ph #cclr{padding:4px 10px!important;font-size:11.5px!important;background:var(--ctl)!important;color:var(--on2)!important}
+html body #ph #msgs{gap:8px!important;padding:10px 14px 10px!important}
+html body #ph #msgs .m{max-width:84%!important;padding:9px 12px!important;border-radius:12px!important;font-size:13.5px!important;line-height:19px!important;box-shadow:none!important}
 html body #ph #msgs .m::after{display:none!important}
-html body #ph #msgs .m.u{align-self:flex-end;background:var(--ctl2)!important;color:var(--on)!important;border:1px solid var(--line)!important;border-bottom-right-radius:4px!important}
-html body #ph #msgs .m.a{align-self:flex-start;background:var(--sf)!important;color:var(--on)!important;border:1px solid var(--line)!important;border-bottom-left-radius:4px!important}
-html body #ph #msgs .m.a::before{content:"VANI";display:block;font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--on2)!important;margin-bottom:4px}
-html body #ph #msgs .typing i{width:6px;height:6px;background:var(--on2)!important;opacity:.65}
+html body #ph #msgs .m.u{align-self:flex-end;background:var(--on)!important;color:#fff!important;border:0!important;border-bottom-right-radius:4px!important}
+html body #ph #msgs .m.a{align-self:flex-start;background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line)!important;border-bottom-left-radius:4px!important}
+html body #ph #msgs .m.a::before{content:"VANI";display:block;font-size:9.5px;font-weight:600;letter-spacing:.08em;color:var(--on2)!important;margin-bottom:3px}
+html body #ph #msgs pre{background:#eef0f4!important;color:#141416!important;border:1px solid var(--line)}
+html body #ph #msgs .typing i{width:5px;height:5px;background:var(--on2)!important;opacity:.65}
 html body #ph #msgs .typing i:nth-child(2){opacity:.45}
 html body #ph #msgs .typing i:nth-child(3){opacity:.25}
-html body #ph #lstat{margin:4px 16px!important;padding:8px 12px!important;border-radius:10px!important;background:var(--sf)!important;border:1px solid var(--line)!important;color:var(--on2)!important;font-size:12.5px}
-html body #ph #lstat .bar{flex:0 0 8px;height:8px;border-radius:50%;background:var(--ac)!important;overflow:hidden}
+html body #ph #lstat{margin:4px 14px!important;padding:7px 11px!important;border-radius:9px!important;background:var(--ctl)!important;border:1px solid var(--line)!important;color:var(--on2)!important;font-size:12px}
+html body #ph #lstat .bar{flex:0 0 7px;height:7px;border-radius:50%;background:var(--ac)!important;overflow:hidden;border:0!important;padding:0!important;min-height:0!important}
 html body #ph #lstat .bar:after{display:none!important}
-html body #ph #chat>.chips{gap:6px!important;padding:4px 16px 4px!important}
-html body #ph #chat>.chips .chip{background:var(--sf)!important;color:var(--on2)!important;border:1px solid var(--line)!important;padding:6px 12px!important;font-size:12px!important}
-html body #ph #chat .inp{display:flex!important;align-items:center!important;gap:6px!important;margin:6px 16px 14px!important;padding:5px!important;background:var(--sf)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important}
-html body #ph #chat .inp:focus-within{border-color:var(--line2)!important}
-html body #ph #chat .inp input{flex:1;min-width:0;height:38px;padding:0 8px!important;background:transparent!important;color:var(--on)!important;font-size:15px!important}
-html body #ph #chat .inp button{width:38px!important;height:38px!important;border-radius:10px!important;padding:0!important;flex:none;box-shadow:none!important}
-html body #ph #chat .inp #cmic{background:var(--ctl)!important;color:var(--on)!important;border:1px solid var(--line)!important}
+html body #ph #chat>.chips{gap:6px!important;padding:4px 14px 4px!important}
+html body #ph #chat>.chips .chip{background:#fff!important;color:var(--on2)!important;border:1px solid var(--line)!important;padding:5px 10px!important;font-size:11.5px!important}
+html body #ph #chat .inp{display:flex!important;align-items:center!important;gap:6px!important;margin:6px 14px 12px!important;padding:4px!important;background:var(--ctl)!important;border:1px solid var(--line2)!important;border-radius:12px!important;box-shadow:none!important}
+html body #ph #chat .inp:focus-within{border-color:var(--on)!important;background:#fff!important}
+html body #ph #chat .inp input{flex:1;min-width:0;height:36px;padding:0 6px!important;background:transparent!important;color:var(--on)!important;font-size:14px!important}
+html body #ph #chat .inp button{width:34px!important;height:34px!important;border-radius:9px!important;padding:0!important;flex:none;box-shadow:none!important}
+html body #ph #chat .inp #cmic{background:#fff!important;color:var(--on)!important;border:1px solid var(--line)!important}
 html body #ph #chat .inp #cmic svg.i{color:var(--on)!important;stroke:var(--on)!important}
-html body #ph #chat .inp button[data-a="chatSend"]{background:var(--on)!important;color:var(--bg)!important;border:0!important}
-html body #ph #chat .inp button[data-a="chatSend"] svg.i{color:var(--bg)!important;stroke:var(--bg)!important}
-/* settings screen */
-html body #ph #set{padding-top:max(env(safe-area-inset-top,0px) + 14px,18px)!important}
-html body #ph #set .body{padding:4px 16px 28px!important;gap:10px!important}
-html body #ph #set .card{background:var(--sf)!important;border:1px solid var(--line)!important;border-radius:14px!important;padding:0!important;gap:0!important;overflow:hidden}
-html body #ph #set .acch{padding:13px 14px!important;gap:12px!important}
-html body #ph #set#set .acci{width:32px!important;height:32px!important;border-radius:8px!important;background:var(--ctl)!important;color:var(--on2)!important;-webkit-text-fill-color:var(--on2)!important}
-html body #ph #set#set .acci svg.i{width:17px!important;height:17px!important;color:var(--on2)!important;stroke:var(--on2)!important}
-html body #ph #set#set .acch b{font-size:14px!important;font-weight:500!important;color:var(--on)!important;-webkit-text-fill-color:var(--on)!important}
-html body #ph #set#set .accc,html body #ph #set#set .accc svg{color:var(--on2)!important;-webkit-text-fill-color:var(--on2)!important}
-html body #ph #set .accb{gap:10px!important;padding:12px 14px 16px!important;border-top:1px solid var(--line)}
-html body #ph #set .accb>.row{min-height:36px;gap:12px}
-html body #ph #set#set .accb .sp{font-size:13.5px;color:var(--on);-webkit-text-fill-color:var(--on)}
-html body #ph #set#set .chip.p,html body #ph #set#set .btn.p{background:var(--ac)!important;color:var(--ac-fg,#111)!important;-webkit-text-fill-color:var(--ac-fg,#111)!important;border-color:var(--ac)!important}
-html body #ph #set#set .accpb{background:var(--ac)!important;color:var(--ac-fg,#111)!important;-webkit-text-fill-color:var(--ac-fg,#111)!important}
-html body #ph .sw,html body #ph #set .sw{width:44px!important;height:24px!important;border-radius:999px!important;background:var(--ctl2)!important;border:1px solid var(--line)!important;position:relative;flex:none}
-html body #ph .sw::after,html body #ph #set .sw::after{top:2px!important;left:2px!important;width:18px!important;height:18px!important;background:var(--on2)!important;box-shadow:none!important}
-html body #ph .sw.on,html body #ph #set .sw.on{background:var(--ac)!important;border-color:var(--ac)!important}
-html body #ph .sw.on::after,html body #ph #set .sw.on::after{left:22px!important;background:var(--ac-fg,#111)!important}
-html body #ph #set input[type=range]{height:4px!important;margin:10px 0!important;border-radius:2px!important;background:linear-gradient(90deg,var(--ac),var(--ac)) 0/var(--v,50%) 100% no-repeat,var(--ctl2)!important}
-html body #ph #set input[type=range]::-webkit-slider-thumb{width:18px!important;height:18px!important;background:var(--on)!important;border:2px solid var(--bg)!important;box-shadow:none!important}
-html body #ph #set input[type=range]::-moz-range-thumb{width:18px!important;height:18px!important;background:var(--on)!important;border:2px solid var(--bg)!important}
-html body #ph .dd{padding:11px 13px!important;border-radius:11px!important;background:var(--ctl)!important;border:1px solid var(--line)!important}
-html body #ph .dd span{font-size:13.5px!important;font-weight:500!important;color:var(--on)!important}
-html body #ph .ddl{padding:4px!important;border-radius:12px!important;background:var(--ctl)!important;border:1px solid var(--line)!important}
-html body #ph .ddo{padding:10px 12px!important;border-radius:9px!important}
-html body #ph .ddo[aria-selected=true]{background:var(--ctl2)!important}
-html body #ph #set#set .ddo svg{color:var(--ac)!important;-webkit-text-fill-color:var(--ac)!important}
-html body #ph .pm{padding:10px 12px!important;border-radius:11px!important;background:var(--ctl)!important;border:1px solid var(--line)!important}
-html body #ph .pm b{font-size:13.5px;font-weight:500;color:var(--on)}
-html body #ph #set .pm .chip.ok{background:rgba(74,222,128,.14)!important;color:var(--grn)!important;-webkit-text-fill-color:var(--grn)!important;border-color:transparent!important}
-html body #ph .accpv{background:var(--ctl)!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:14px}
+html body #ph #chat .inp button[data-a="chatSend"]{background:var(--on)!important;color:#fff!important;border:0!important}
+html body #ph #chat .inp button[data-a="chatSend"] svg.i{color:#fff!important;stroke:#fff!important}
+/* clean compact grouped Settings (Dribbble / Pinterest style) */
+html body #ph #set .body{padding:6px 0 24px!important;gap:14px!important;background:#fff!important}
+html body #ph .sgrp{display:flex;flex-direction:column}
+html body #ph .sgrph{padding:6px 16px 6px;font-size:11.5px;font-weight:600;color:var(--on2);letter-spacing:.01em}
+html body #ph .slist{display:flex;flex-direction:column;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
+html body #ph #set .card.acc{background:#fff!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;gap:0!important;margin:0!important;overflow:hidden}
+html body #ph #set .card.acc:last-child{border-bottom:0!important}
+html body #ph #set .acch{display:flex;align-items:center;gap:11px!important;min-height:44px;padding:10px 16px!important;width:100%;text-align:left;background:#fff!important}
+html body #ph #set .acch:active{background:var(--ctl)!important}
+html body #ph #set#set .acci{width:22px!important;height:22px!important;border-radius:0!important;background:transparent!important;color:#3f424a!important;-webkit-text-fill-color:#3f424a!important;display:inline-flex;align-items:center;justify-content:center;flex:none}
+html body #ph #set#set .acci svg.i{width:17px!important;height:17px!important;stroke-width:1.75;color:#3f424a!important;stroke:#3f424a!important}
+html body #ph #set#set .acch b{flex:1;min-width:0;font-size:13.5px!important;font-weight:500!important;color:var(--on)!important;-webkit-text-fill-color:var(--on)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #ph #set#set .accv{display:inline-flex;align-items:center;gap:6px;max-width:44%;font-size:12px;color:var(--on2)!important;-webkit-text-fill-color:var(--on2)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+html body #ph .sdot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none;display:inline-block}
+html body #ph #set#set .accc{display:inline-flex;color:var(--on3)!important;-webkit-text-fill-color:var(--on3)!important;transform:rotate(-90deg)}
+html body #ph #set#set .acc.open .accc{transform:rotate(0deg)}
+html body #ph #set#set .accc svg.i{width:16px!important;height:16px!important;color:var(--on3)!important;stroke:var(--on3)!important}
+html body #ph #set .accb{gap:9px!important;padding:10px 16px 14px 16px!important;background:#fafbfc!important;border-top:1px solid var(--line)}
+html body #ph #set .accb>.row{min-height:32px;gap:10px}
+html body #ph #set#set .accb .sp{font-size:13px;color:var(--on)!important;-webkit-text-fill-color:var(--on)!important}
+html body #ph #set#set .chip.p,html body #ph #set#set .btn.p{background:var(--on)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:var(--on)!important}
+html body #ph #set#set .accpb{background:var(--ac)!important;color:var(--ac-fg,#fff)!important;-webkit-text-fill-color:var(--ac-fg,#fff)!important}
+/* clean compact switches & sliders */
+html body #ph .sw,html body #ph #set .sw{width:40px!important;height:22px!important;border-radius:999px!important;background:#dfe2e8!important;border:0!important;position:relative;flex:none}
+html body #ph .sw::after,html body #ph #set .sw::after{top:2px!important;left:2px!important;width:18px!important;height:18px!important;background:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.18)!important}
+html body #ph .sw.on,html body #ph #set .sw.on{background:var(--ac)!important}
+html body #ph .sw.on::after,html body #ph #set .sw.on::after{left:20px!important;background:#fff!important}
+html body #ph #set input[type=range]{height:4px!important;margin:8px 0!important;border-radius:2px!important;background:linear-gradient(90deg,var(--on),var(--on)) 0/var(--v,50%) 100% no-repeat,#e2e5ec!important}
+html body #ph #set input[type=range]::-webkit-slider-thumb{width:16px!important;height:16px!important;background:#fff!important;border:2px solid var(--on)!important;box-shadow:0 1px 3px rgba(0,0,0,.15)!important}
+html body #ph #set input[type=range]::-moz-range-thumb{width:16px!important;height:16px!important;background:#fff!important;border:2px solid var(--on)!important}
+html body #ph .dd{padding:9px 11px!important;border-radius:9px!important;background:#fff!important;border:1px solid var(--line2)!important}
+html body #ph .dd span{font-size:13px!important;font-weight:500!important;color:var(--on)!important}
+html body #ph .ddl{padding:4px!important;border-radius:10px!important;background:#fff!important;border:1px solid var(--line2)!important}
+html body #ph .ddo{padding:8px 10px!important;border-radius:7px!important}
+html body #ph .ddo[aria-selected=true]{background:var(--ctl)!important}
+html body #ph #set#set .ddo svg{color:var(--on)!important;-webkit-text-fill-color:var(--on)!important}
+html body #ph .pm{padding:9px 11px!important;border-radius:10px!important;background:#fff!important;border:1px solid var(--line)!important}
+html body #ph .pm b{font-size:13px;font-weight:500;color:var(--on)}
+html body #ph #set .pm .chip.ok{background:rgba(22,163,74,.12)!important;color:var(--grn)!important;-webkit-text-fill-color:var(--grn)!important;border-color:transparent!important}
+html body #ph .accpv{background:#fff!important;border:1px solid var(--line)!important;border-radius:10px!important;padding:12px}
 html body #ph .accpt{background:var(--ac)!important}
-html body #ph .accpt::after{background:var(--ac-fg,#111)!important}
-html body #ph .accps{background:linear-gradient(90deg,var(--ac) 0 62%,var(--ctl2) 62%)!important}
-html body #ph .swt{width:36px!important;height:36px!important}
-html body #ph .swt[aria-pressed=true]{box-shadow:0 0 0 2px var(--sf),0 0 0 4px var(--swc,var(--on))!important}
-html body #ph .cpb{background:var(--ctl)!important;border:1px solid var(--line)!important;color:var(--on)!important}
-/* sheets, color picker, toast */
-html body #ph .sheet{background:rgba(0,0,0,.68)}
-html body #ph .sheet .sh{background:var(--sf)!important;border-top:1px solid var(--line2)!important;border-radius:20px 20px 0 0!important;box-shadow:none!important;padding:16px 16px 24px!important}
-html body #ph .stepc{background:var(--ctl)!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:12px!important}
-html body #cpk .cpsh{background:var(--sf)!important;border-top:1px solid var(--line2)!important;border-radius:20px 20px 0 0!important;color:var(--on)!important}
-html body #ph #toast{background:var(--sf)!important;color:var(--on)!important;border:1px solid var(--line2)!important;border-radius:999px!important;box-shadow:none!important;padding:8px 16px!important;font-size:12.5px!important}
+html body #ph .accpt::after{background:#fff!important}
+html body #ph .accps{background:linear-gradient(90deg,var(--ac) 0 62%,#e2e5ec 62%)!important}
+html body #ph .accg{gap:12px 0;padding:4px 0}
+html body #ph .swt{width:30px!important;height:30px!important}
+html body #ph .swt[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--swc,var(--on))!important}
+html body #ph .cpb{background:#fff!important;border:1px solid var(--line2)!important;color:var(--on)!important;padding:3px 10px 3px 4px}
+html body #ph .cpb i{width:20px;height:20px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+/* sheets, Minima white color picker, toast */
+html body #ph .sheet{background:rgba(15,18,24,.35)}
+html body #ph .sheet .sh{background:#fff!important;border-top:1px solid var(--line)!important;border-radius:18px 18px 0 0!important;box-shadow:0 -8px 28px rgba(0,0,0,.08)!important;padding:14px 16px 22px!important}
+html body #ph .stepc{background:var(--ctl)!important;border:1px solid var(--line)!important;border-radius:10px!important;padding:10px!important}
+html body #cpk .cpbk{background:rgba(15,18,24,.32)}
+html body #cpk .cpsh{background:#fff!important;border-top:1px solid var(--line)!important;border-radius:18px 18px 0 0!important;color:var(--on)!important;box-shadow:0 -8px 28px rgba(0,0,0,.1)!important;padding:14px 16px 20px!important;gap:10px!important}
+html body #cpk .cphd b{font-size:14px;font-weight:600;color:var(--on)}
+html body #cpk .cpx{width:28px;height:28px;background:var(--ctl);color:var(--on2);font-size:12px}
+html body #cpk #cpsv{height:150px;border-radius:10px;border:1px solid rgba(0,0,0,.08)}
+html body #cpk #cpsvk,html body #cpk #cphuk{width:18px;height:18px;margin:-9px 0 0 -9px;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+html body #cpk .cphrow{display:flex;align-items:center;gap:10px}
+html body #cpk .cpcmp{width:48px;height:22px;border-radius:999px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+html body #cpk #cphu{flex:1;height:12px;border-radius:999px}
+html body #cpk .cprow{display:grid;grid-template-columns:1fr 1fr 1fr 1.65fr auto;gap:6px;align-items:center}
+html body #cpk .cpbox{display:flex;flex-direction:column;gap:2px;padding:4px 6px;border-radius:8px;border:1px solid var(--line2);background:#fff}
+html body #cpk .cpbox span{font-size:9px;font-weight:600;color:var(--on3);letter-spacing:.05em}
+html body #cpk .cpbox input{width:100%;min-width:0;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--on);background:transparent;padding:0}
+html body #cpk .cpch{height:38px;padding:0 10px;border-radius:8px;background:var(--ctl);border:1px solid var(--line);color:var(--on2);font-size:11.5px;font-weight:500}
+html body #cpk .cplbl{font-size:10.5px;font-weight:600;color:var(--on2);letter-spacing:.02em;text-transform:none;opacity:1}
+html body #cpk .cpgr{grid-template-columns:repeat(8,1fr);gap:8px}
+html body #cpk .cps{width:24px;height:24px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+html body #ph #toast{background:var(--on)!important;color:#fff!important;border:0!important;border-radius:999px!important;box-shadow:0 6px 20px rgba(0,0,0,.14)!important;padding:8px 15px!important;font-size:12px!important}
 </style></head><body>
 <div id="ph">
  <div id="banner">Browser preview · sample data. The real app talks to your phone.</div>
@@ -800,8 +830,8 @@ html body #ph #toast{background:var(--sf)!important;color:var(--on)!important;bo
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HAS=!!window.VaniNative;
-document.documentElement.dataset.theme=(HAS?VaniNative.isDark():matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
-const ACC=[['Purple','#e879f9'],['Blue','#5b8cff'],['Cyan','#22d3ee'],['Teal','#2dd4bf'],['Green','#4ade80'],['Gold','#fbbf24'],['Orange','#fb923c'],['Red','#f87171'],['Pink','#f472b6']];
+document.documentElement.dataset.theme='light';
+const ACC=[['Graphite','#18181b'],['Blue','#2563eb'],['Purple','#7c3aed'],['Teal','#0d9488'],['Green','#16a34a'],['Amber','#d97706'],['Orange','#ea580c'],['Red','#dc2626'],['Pink','#db2777']];
 let ACCNOW='#e879f9';
 const accName=h=>{const m=ACC.find(c=>c[1]===h);return m?m[0]:'Custom'};
 const accFg=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#111':'#fff'};
@@ -821,8 +851,9 @@ function accPanel(p){const cur=ACCNOW,pre=ACC.some(c=>c[1]===cur);
     +'<div class="accg">'+ACC.map(c=>'<button class="swt" data-a="acc" data-id="'+c[1]+'" style="background:'+c[1]+';--swc:'+c[1]+';--fg:'+accFg(c[1])+'" title="'+c[0]+'" aria-label="'+c[0]+'" aria-pressed="'+(cur===c[1])+'">'+ic('check')+'</button>').join('')
     +'<label class="swt cust" id="acccust" title="Custom colour" aria-label="Custom colour" aria-pressed="'+(!pre)+'" style="--swc:'+cur+';--fg:'+accFg(cur)+'">'+ic('check')+'<input type="color" data-in="accc" value="'+cur+'" aria-label="Custom accent colour"></label></div>'
     +'<div class="row"><span class="sp">Hex</span><input class="f accx" id="acchex" data-in="acchex" maxlength="7" spellcheck="false" autocapitalize="off" autocomplete="off" value="'+cur+'" aria-label="Hex colour"></div>'
-    +'<div class="mut">Recolours the orb, glow, background, overlay, toggles, selected chips and sliders. Applies instantly, including a running Live overlay.</div>'
-    +'<div class="row"><button class="chip sp" data-a="accReset">Reset to default</button></div>')}
+    +'<div class="mut">Recolours the orb, toggles, overlay and accents. Applies immediately.</div>'
+    +'<div class="row"><button class="chip sp" data-a="accReset">Reset to default</button></div>',
+    '<span class="sdot" style="background:'+esc(cur)+'"></span>'+esc(accName(cur)))}
 const IC={mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
 wave:'<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"/>',
 vol:'<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>',
@@ -873,7 +904,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 const fail=e=>toast(e&&e.message?e.message:String(e));
 
 /* ---------- state ---------- */
-const S={prefs:{},apps:[],actions:[],aliases:[],runs:[],perms:[],asst:{log:[]},models:[],chat:[],typing:false,open:new Set(),sec:new Set(['Gemini','Local live mode','Permissions']),q:'',rm:null,dd2:false,keyStatus:'Not connected',keyDraft:'',picoDraft:'',dd:false,pin:{},flavorAll:false,ver:'',ui:{}};
+const S={prefs:{},apps:[],actions:[],aliases:[],runs:[],perms:[],asst:{log:[]},models:[],chat:[],typing:false,open:new Set(),sec:new Set(),q:'',rm:null,dd2:false,keyStatus:'Not connected',keyDraft:'',picoDraft:'',dd:false,pin:{},flavorAll:false,ver:'',ui:{}};
 const icons={};
 function appIcon(p){
   if(!(p in icons)){icons[p]='';native('icon',{p}).then(u=>{icons[p]=u;document.querySelectorAll('[data-icon]').forEach(el=>{if(el.dataset.icon===p&&u)el.innerHTML='<img alt="" src="'+u+'">'})}).catch(()=>{})}
@@ -1098,7 +1129,7 @@ async function sendChat(t){
 }
 
 /* ---------- SETTINGS ---------- */
-function sec(title,icon,inner){const o=S.sec.has(title);return '<div class="card acc '+(o?'open':'')+'"><button class="acch" data-a="sec" data-s="'+esc(title)+'"><span class="acci">'+ic(icon)+'</span><b>'+title+'</b><span class="accc">'+ic('chev')+'</span></button><div class="accb">'+inner+'</div></div>'}
+function sec(title,icon,inner,val){const o=S.sec.has(title);return '<div class="card acc '+(o?'open':'')+'"><button class="acch" data-a="sec" data-s="'+esc(title)+'"><span class="acci">'+ic(icon)+'</span><b>'+title+'</b>'+(val?'<span class="accv">'+val+'</span>':'')+'<span class="accc">'+ic('chev')+'</span></button><div class="accb">'+inner+'</div></div>'}
 const sw=(k,on)=>'<button class="sw '+(on?'on':'')+'" role="switch" aria-checked="'+!!on+'" data-a="pref" data-k="'+k+'" data-v="'+(!on)+'"></button>';
 function trow(t,sub,k,on){return '<div class="row"><div class="sp"><div>'+t+'</div>'+(sub?'<div class="mut">'+sub+'</div>':'')+'</div>'+sw(k,on)+'</div>'}
 function ovOrbInner(){
@@ -1132,13 +1163,12 @@ function cpkPaint(src){var c=CPK;if(!c)return;var a=cpkRgb(c.h,c.s,c.v),hex=cpkT
   k.style.left=c.s*100+'%';k.style.top=(1-c.v)*100+'%';k.style.background=hex;
   hk.style.left=c.h/360*100+'%';hk.style.background='hsl('+Math.round(c.h)+',100%,50%)';
   $('cpnew').style.background=hex;
-  if(src!=='rgb'){[['cpr',0],['cpg',1],['cpbl',2]].forEach(function(p){var i=$(p[0]);i.value=Math.round(a[p[1]]);sliderFill(i)})}
-  ['cpr','cpg','cpbl'].forEach(function(id){$(id+'v').textContent=$(id).value});
+  if(src!=='rgb'){[['cpr',0],['cpg',1],['cpbl',2]].forEach(function(p){var i=$(p[0]);if(i)i.value=Math.round(a[p[1]])})}
   if(src!=='hex')$('cphex').value=hex}
 function cpkCommit(c,save){var hex=cpkToHex(c.h,c.s,c.v);wdgSet(c.k,hex,!!save);var b=document.querySelector('.cpb[data-k="'+c.k+'"]');if(b){b.style.setProperty('--cpc',hex);var t=b.querySelector('span');if(t)t.textContent=hex}}
 function cpkApply(){var c=CPK;if(!c||c.raf)return;c.dirty=true;c.raf=requestAnimationFrame(function(){c.raf=0;if(CPK!==c)return;cpkCommit(c,false);clearTimeout(CPKT);CPKT=setTimeout(function(){sp('widgets',S.prefs.widgets)},400)})}
 function cpkSet(hex,src){var h=cpkParse(hex);if(!h||!CPK)return;var a=cpkHsv(h);if(a[1]>0&&a[2]>0)CPK.h=a[0];CPK.s=a[1];CPK.v=a[2];cpkPaint(src);cpkApply()}
-function cpkRgbIn(){cpkSet('#'+cpkHex2(+$('cpr').value)+cpkHex2(+$('cpg').value)+cpkHex2(+$('cpbl').value),'rgb')}
+function cpkRgbIn(){var cl=function(v){return Math.max(0,Math.min(255,parseInt(v,10)||0))};cpkSet('#'+cpkHex2(cl($('cpr').value))+cpkHex2(cl($('cpg').value))+cpkHex2(cl($('cpbl').value)),'rgb')}
 function cpkClose(){var c=CPK;if(!c)return;if(c.raf)cancelAnimationFrame(c.raf);clearTimeout(CPKT);CPK=null;if(c.dirty){cpkCommit(c,true);var hex=cpkToHex(c.h,c.s,c.v);if(hex!==c.orig)cpkRecent(hex)}var d=$('cpk');if(d&&d.parentNode)d.parentNode.removeChild(d)}
 function cpkDrag(el,fn){var on=false;function mv(e){var r=el.getBoundingClientRect();fn(Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1))),Math.max(0,Math.min(1,(e.clientY-r.top)/(r.height||1))))}
   el.addEventListener('pointerdown',function(e){on=true;try{el.setPointerCapture(e.pointerId)}catch(x){}mv(e);e.preventDefault()});
@@ -1152,9 +1182,9 @@ function cpkBind(d){
   cpkDrag($('cphu'),function(x){if(!CPK)return;CPK.h=x*360;cpkPaint('drag');cpkApply()});
   ['cpr','cpg','cpbl'].forEach(function(id){$(id).addEventListener('input',cpkRgbIn)});
   $('cphex').addEventListener('input',function(){var h=cpkParse(this.value);if(h)cpkSet(h,'hex')})}
-function cpkOpen(k,lab){cpkClose();var cur=cpkParse(wdg()[k])||'#ffffff',a=cpkHsv(cur),d=document.createElement('div'),rg=function(id,l){return'<div class="cprg"><span>'+l+'</span><input type="range" min="0" max="255" step="1" id="'+id+'" aria-label="'+l+'"><em id="'+id+'v"></em></div>'};
+function cpkOpen(k,lab){cpkClose();var cur=cpkParse(wdg()[k])||'#ffffff',a=cpkHsv(cur),d=document.createElement('div');
   CPK={k:k,h:a[0],s:a[1],v:a[2],orig:cur,raf:0,dirty:false};d.id='cpk';
-  d.innerHTML='<div class="cpbk" data-cp="x"></div><div class="cpsh" role="dialog" aria-label="Colour picker"><div class="cphd"><b>'+esc(lab||'Colour')+'</b><button class="cpx" data-cp="x" aria-label="Close">&#10005;</button></div><div class="cpcmp"><i id="cpold" data-cp="old" style="background:'+cur+'"></i><i id="cpnew"></i></div><div id="cpsv"><b id="cpsvk"></b></div><div id="cphu"><b id="cphuk"></b></div>'+rg('cpr','R')+rg('cpg','G')+rg('cpbl','B')+'<div class="cphx"><input id="cphex" maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Hex colour"><button class="cpch" data-cp="def">Default</button></div><div class="cplbl">Palette</div><div class="cpgr" id="cpsw"></div><div class="cplbl">Recent</div><div class="cpgr" id="cprc"></div></div>';
+  d.innerHTML='<div class="cpbk" data-cp="x"></div><div class="cpsh" role="dialog" aria-label="Colour picker"><div class="cphd"><b>'+esc(lab||'Color Picker')+'</b><button class="cpx" data-cp="x" aria-label="Close">&#10005;</button></div><div id="cpsv"><b id="cpsvk"></b></div><div class="cphrow"><div class="cpcmp"><i id="cpold" data-cp="old" style="background:'+cur+'" title="Original"></i><i id="cpnew" title="New"></i></div><div id="cphu"><b id="cphuk"></b></div></div><div class="cprow"><label class="cpbox"><span>R</span><input type="number" min="0" max="255" id="cpr" inputmode="numeric" aria-label="Red"></label><label class="cpbox"><span>G</span><input type="number" min="0" max="255" id="cpg" inputmode="numeric" aria-label="Green"></label><label class="cpbox"><span>B</span><input type="number" min="0" max="255" id="cpbl" inputmode="numeric" aria-label="Blue"></label><label class="cpbox"><span>HEX</span><input id="cphex" maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Hex colour"></label><button class="cpch" data-cp="def">Reset</button></div><div class="cplbl">Saved Colors</div><div class="cpgr" id="cpsw"></div><div class="cplbl">Recent</div><div class="cpgr" id="cprc"></div></div>';
   document.body.appendChild(d);cpkGrid($('cpsw'),CPKSW);cpkGrid($('cprc'),cpkRecentGet());cpkBind(d);cpkPaint('open')}
 function wdgSw(l,k,on){return '<div class="row"><span class="sp">'+l+'</span><button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+!!on+'" aria-label="'+l+'" data-a="wdTog" data-k="'+k+'"></button></div>'}
 function wdgPanel(){const v=wdg();return sec('Widgets','wave','<div id="wdpv"></div>'
@@ -1163,7 +1193,7 @@ function wdgPanel(){const v=wdg();return sec('Widgets','wave','<div id="wdpv"></
   +'<span class="albl">Blackout</span>'+wdgRange('Darkness','dim',v.dim,40,100,'%')+wdgSw('AI orb','orb',v.orb)+wdgSw('Edge glow','glow',v.glow)
   +'<span class="albl">Music card</span>'+wdgSw('Show music card','music',v.music)+wdgRange('Card opacity','mop',v.mop,0,60,'%')+wdgRange('Card corners','mrad',v.mrad,0,32,' px')+wdgSw('Colour pulse','pulse',v.pulse)
   +'<span class="albl">Live caption</span>'+wdgColor('Caption colour','cap',v.cap)
-  +'<div class="row"><button class="chip sp" data-a="wdReset">Reset widgets</button></div>')}
+  +'<div class="row"><button class="chip sp" data-a="wdReset">Reset widgets</button></div>',S.wdBlack?'Blackout':'Floating')}
 function wdgPrev(){const box=$('wdpv');if(!box)return;const v=wdg(),b=!!S.wdBlack;
   const tbtn=['M9 5v14M15 5v14','M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5','M6 6l12 12M18 6L6 18','M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z','M3 12V4h8l10 10-8 8zM7.5 8.5h.01'].map(d=>'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>').join('');
   let h='<div style="position:relative;border-radius:18px;overflow:hidden;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;background:linear-gradient(#5d86a4 55%,#1b2833 55%)">';
@@ -1179,19 +1209,25 @@ function sp(k,v){return native('setPref',{key:k,value:v}).then(p=>{if(p&&p.model
 function renderSettings(){
   if(document.querySelector('#setb input:focus,#setb textarea:focus'))return;   // never wipe what is being typed
   const p=S.prefs,mdl=S.models.length?S.models:[{id:p.model,desc:'Save your key to load the live model list.'}];
-    const lmdl=(p.liveModels||[]).some(m=>m.id===p.liveModel)?(p.liveModels||[]):[{id:p.liveModel,desc:'Custom'}].concat(p.liveModels||[]);
+  const lmdl=(p.liveModels||[]).some(m=>m.id===p.liveModel)?(p.liveModels||[]):[{id:p.liveModel,desc:'Custom'}].concat(p.liveModels||[]);
   const core=S.perms.filter(x=>x.group==='core'),od=S.perms.filter(x=>x.group!=='core');
   const prow=x=>'<div class="pm"><div><b>'+esc(x.title)+'</b><small>'+esc(x.why)+'</small></div><button class="chip '+(x.granted?'ok':'p')+'" data-a="perm" data-id="'+x.id+'">'+(x.granted?'Granted':'Grant')+'</button></div>';
-  let h='';
-  h+=sec('Gemini','spark','<input class="f" id="gkey" type="password" data-in="gkey" placeholder="'+(p.hasGeminiKey?'Key saved (encrypted). Paste to replace.':'Paste your API key')+'" value="'+esc(S.keyDraft)+'"><div class="row"><span class="mut sp">'+esc(S.keyStatus)+'</span><button class="chip p" data-a="saveKey">Save &amp; test</button></div>'
+  const grp=(t,body)=>'<div class="sgrp"><div class="sgrph">'+t+'</div><div class="slist">'+body+'</div></div>';
+  const mdlVal=p.hasGeminiKey?esc(String(p.model||'').replace(/^gemini-/,'').slice(0,22)):'Add key';
+  const engVal=p.liveEngine==='local'?'Local':p.liveEngine==='system'?'System':'Cloud';
+  const silVal=p.silenceSec<0.05?'Instant':Number(p.silenceSec).toFixed(1)+'s';
+  const trigVal=[p.volumeDoubleDown&&'Vol− ×2',p.volumeUpDown&&'Vol ±',p.floatingButton&&'Float'].filter(Boolean).join(', ')||'Default';
+  const permVal=S.perms.filter(x=>x.granted).length+'/'+S.perms.length;
+  let g1='',g2='',g3='';
+  g1+=sec('Gemini','spark','<input class="f" id="gkey" type="password" data-in="gkey" placeholder="'+(p.hasGeminiKey?'Key saved (encrypted). Paste to replace.':'Paste your API key')+'" value="'+esc(S.keyDraft)+'"><div class="row"><span class="mut sp">'+esc(S.keyStatus)+'</span><button class="chip p" data-a="saveKey">Save &amp; test</button></div>'
     +'<span class="albl">Model</span><button class="dd" data-a="dd" aria-expanded="'+S.dd+'"><span>'+esc(p.model)+'</span>'+ic('chev')+'</button>'
     +'<div class="ddl '+(S.dd?'on':'')+'">'+mdl.map(m=>'<button class="ddo" data-a="model" data-id="'+esc(m.id)+'" aria-selected="'+(m.id===p.model)+'"><span>'+esc(m.id)+'<small>'+esc((m.desc||'').slice(0,140))+'</small></span>'+ic('check')+'</button>').join('')+'</div>'
-        +'<span class="albl">Live model</span><button class="dd" data-a="dd2" aria-expanded="'+S.dd2+'"><span>'+esc(p.liveModel)+'</span>'+ic('chev')+'</button>'
-        +'<div class="ddl '+(S.dd2?'on':'')+'">'+lmdl.map(m=>'<button class="ddo" data-a="liveModel" data-id="'+esc(m.id)+'" aria-selected="'+(m.id===p.liveModel)+'"><span>'+esc(m.id)+'<small>'+esc((m.desc||'').slice(0,140))+'</small></span>'+ic('check')+'</button>').join('')+'</div>'
-        +'<div class="mut">Live model is used by Live mode (voice). Changes apply the next time you start Live mode.</div>'
-    +'<div class="mut">The list comes from the live ListModels call. Free-tier limits differ per model and change; check ai.google.dev/gemini-api/docs/rate-limits for yours. Rate-limit errors are shown in chat and on Home.</div>');
+    +'<span class="albl">Live model</span><button class="dd" data-a="dd2" aria-expanded="'+S.dd2+'"><span>'+esc(p.liveModel)+'</span>'+ic('chev')+'</button>'
+    +'<div class="ddl '+(S.dd2?'on':'')+'">'+lmdl.map(m=>'<button class="ddo" data-a="liveModel" data-id="'+esc(m.id)+'" aria-selected="'+(m.id===p.liveModel)+'"><span>'+esc(m.id)+'<small>'+esc((m.desc||'').slice(0,140))+'</small></span>'+ic('check')+'</button>').join('')+'</div>'
+    +'<div class="mut">Live model is used by Live mode (voice). Changes apply the next time you start Live mode.</div>'
+    +'<div class="mut">The list comes from the live ListModels call. Free-tier limits differ per model and change; check ai.google.dev/gemini-api/docs/rate-limits for yours. Rate-limit errors are shown in chat and on Home.</div>',mdlVal);
   {const lm=p.localModel||{ready:false,files:[]},fl=(lm.files||[]).map(f=>'<div class="row"><span class="sp mut">'+esc(f.name)+'</span><span class="mut '+(f.size>0?'ok':'bad')+'">'+(f.size>0?(f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1024))+' KB'):'missing')+'</span></div>').join('');
-  h+=sec('Live mode','mic','<span class="albl">Live engine</span><div class="chips"><button class="chip'+(p.liveEngine==='local'||p.liveEngine==='system'?'':' p')+'" data-a="liveEng" data-id="cloud">Gemini Live (cloud)</button><button class="chip'+(p.liveEngine==='local'?' p':'')+'" data-a="liveEng" data-id="local">Local (this phone)</button><button class="chip'+(p.liveEngine==='system'?' p':'')+'" data-a="liveEng" data-id="system">Android system</button></div>'
+  g1+=sec('Live mode','mic','<span class="albl">Live engine</span><div class="chips"><button class="chip'+(p.liveEngine==='local'||p.liveEngine==='system'?'':' p')+'" data-a="liveEng" data-id="cloud">Gemini Live (cloud)</button><button class="chip'+(p.liveEngine==='local'?' p':'')+'" data-a="liveEng" data-id="local">Local (this phone)</button><button class="chip'+(p.liveEngine==='system'?' p':'')+'" data-a="liveEng" data-id="system">Android system</button></div>'
     +'<div class="mut">'+(p.liveEngine==='system'?'Android system: your voice is recognised by the phone’s default speech service, so no model files are needed. Depending on the phone, that service may send audio to Google or another provider. The microphone pauses while Vani talks, and some phones play a short sound each time listening restarts.':'Local: your voice is recognised on this phone by sherpa-onnx (no audio is sent anywhere), replies are read by the phone’s text-to-speech, and Gemini is used only as a text brain to choose the tools.')+' Every trigger (wake word, volume keys, floating button, tile, mic tap) uses the engine selected here.</div>'
     +'<button class="btn" data-a="liveBtn">'+ic('mic')+' '+(S.live?'Stop ':'Start ')+(p.liveEngine==='local'?'local':p.liveEngine==='system'?'system':'Gemini')+' live mode</button>'
     +(S.live?'<div class="mut ok">Started '+(p.liveEngine==='local'?'local':p.liveEngine==='system'?'system':'Gemini')+' live mode.</div>':'')
@@ -1208,15 +1244,15 @@ function renderSettings(){
     +trow('Gemini transcribes only','Gemini turns your voice into text (far more accurate), then saved actions, “open &lt;app&gt;” and “call &lt;contact&gt;” run on the phone. Needs a Gemini key and internet; each command’s audio is sent to Google.','localTranscribe',!!p.localTranscribe)
     +'</div>'
     +trow('Offline only (no Gemini)','Understands only saved actions, “open &lt;app&gt;” and “call &lt;contact&gt;”. '+(p.liveEngine==='system'?'Gemini is not called, but the phone’s speech service may still use the internet.':'Nothing leaves the phone.'),'localOffline',!!p.localOffline)
-    +'<div class="mut">Download any model from github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models (and silero_vad.onnx once). Pick all files of ONE model together, then tap Import: Whisper = encoder + decoder + tokens; Zipformer (for example the 20M model) = encoder + decoder + joiner + tokens, choose Streaming above for streaming ones; NeMo / Paraformer = model.onnx + tokens.txt. Each import is added to the list, so you can switch between models and compare. English models suit Indian English best. How long Vani waits after you stop speaking is the “Silence before action” slider below. Say “stop” to interrupt a task. The Gemini model for the brain is the normal Model above.</div>');}
-  h+=sec('Voice','mic','<div class="row"><div class="sp"><div>Continuous mode</div><div class="mut">Gemini Live only. Runs each command as you say it and keeps listening. Vani speaks 1.5 s after you stop. Restart Live after changing.</div></div><button class="sw'+(INS.chain?' on':'')+'" role="switch" aria-checked="'+!!INS.chain+'" data-a="insChain"></button></div>'+trow('Turbo steps (safety switch)','Cuts the pauses between action steps and skips waiting for the screen to settle. Fastest execution, but taps can land before a screen is ready. Turn it off if actions start missing.','turboSteps',p.turboSteps)+trow('Only act when I say “Vani”','Vani stays on and listens, but only does something when your sentence starts with “Vani”, for example “Vani open WhatsApp”. Everything else is ignored.','vaniFirst',p.vaniFirst)+'<div class="row"><span class="sp">Silence before action</span><span class="mut" id="silv">'+(p.silenceSec<0.05?'Instant':Number(p.silenceSec).toFixed(1)+' s')+'</span></div><input type="range" min="0" max="10" step="0.1" value="'+p.silenceSec+'" data-in="sil" aria-label="Silence before action in seconds" style="width:100%"><div class="mut">How long Vani waits after you stop speaking before acting. Speaking again restarts the timer. Vani uses its own timer because many recognizers ignore silence settings. Slide fully left for <b>Instant</b>: no wait at all, Vani acts the moment you stop (fastest, may cut off long sentences).</div>');
-  h+=sec('Voice output','mic','<span class="albl">Play Vani’s voice through</span><div class="chips"><button class="chip'+(p.voiceOutput==='earpiece'?'':' p')+'" data-a="vout" data-id="speaker">Loudspeaker</button><button class="chip'+(p.voiceOutput==='earpiece'?' p':'')+'" data-a="vout" data-id="earpiece">Earpiece</button></div><div class="mut">Loudspeaker is louder and follows the media volume. If Vani hears itself or interrupts itself, lower the volume, use headphones, or switch to Earpiece. Headphones and Bluetooth are always used when connected. Applies the next time you start Live mode.</div>');
-  h+=sec('Sending and speed','spark',trow('Ask before sending messages','Off: a clear request (“send the screenshot to Raja”) goes straight through with no card. On: Vani asks you once first. Applies the next time you start Live mode.','askBeforeSend',!!p.askBeforeSend)
+    +'<div class="mut">Download any model from github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models (and silero_vad.onnx once). Pick all files of ONE model together, then tap Import: Whisper = encoder + decoder + tokens; Zipformer (for example the 20M model) = encoder + decoder + joiner + tokens, choose Streaming above for streaming ones; NeMo / Paraformer = model.onnx + tokens.txt. Each import is added to the list, so you can switch between models and compare. English models suit Indian English best. How long Vani waits after you stop speaking is the “Silence before action” slider below. Say “stop” to interrupt a task. The Gemini model for the brain is the normal Model above.</div>',engVal);}
+  g1+=sec('Voice','mic','<div class="row"><div class="sp"><div>Continuous mode</div><div class="mut">Gemini Live only. Runs each command as you say it and keeps listening. Vani speaks 1.5 s after you stop. Restart Live after changing.</div></div><button class="sw'+(INS.chain?' on':'')+'" role="switch" aria-checked="'+!!INS.chain+'" data-a="insChain"></button></div>'+trow('Turbo steps (safety switch)','Cuts the pauses between action steps and skips waiting for the screen to settle. Fastest execution, but taps can land before a screen is ready. Turn it off if actions start missing.','turboSteps',p.turboSteps)+trow('Only act when I say “Vani”','Vani stays on and listens, but only does something when your sentence starts with “Vani”, for example “Vani open WhatsApp”. Everything else is ignored.','vaniFirst',p.vaniFirst)+'<div class="row"><span class="sp">Silence before action</span><span class="mut" id="silv">'+(p.silenceSec<0.05?'Instant':Number(p.silenceSec).toFixed(1)+' s')+'</span></div><input type="range" min="0" max="10" step="0.1" value="'+p.silenceSec+'" data-in="sil" aria-label="Silence before action in seconds" style="width:100%"><div class="mut">How long Vani waits after you stop speaking before acting. Speaking again restarts the timer. Vani uses its own timer because many recognizers ignore silence settings. Slide fully left for <b>Instant</b>: no wait at all, Vani acts the moment you stop (fastest, may cut off long sentences).</div>',silVal);
+  g1+=sec('Voice output','vol','<span class="albl">Play Vani’s voice through</span><div class="chips"><button class="chip'+(p.voiceOutput==='earpiece'?'':' p')+'" data-a="vout" data-id="speaker">Loudspeaker</button><button class="chip'+(p.voiceOutput==='earpiece'?' p':'')+'" data-a="vout" data-id="earpiece">Earpiece</button></div><div class="mut">Loudspeaker is louder and follows the media volume. If Vani hears itself or interrupts itself, lower the volume, use headphones, or switch to Earpiece. Headphones and Bluetooth are always used when connected. Applies the next time you start Live mode.</div>',p.voiceOutput==='earpiece'?'Earpiece':'Speaker');
+  g1+=sec('Sending and speed','sliders',trow('Ask before sending messages','Off: a clear request (“send the screenshot to Raja”) goes straight through with no card. On: Vani asks you once first. Applies the next time you start Live mode.','askBeforeSend',!!p.askBeforeSend)
     +trow('Read the screen before each reply','Local live mode. On: Vani reads the screen before answering, which is more accurate but adds about half a second to a second. Off: faster; Vani reads the screen only when it needs to.','autoReadScreen',p.autoReadScreen!==false)
     +'<span class="albl">Web searches open in</span><div class="chips"><button class="chip'+(p.searchBrowser==='default'?'':' p')+'" data-a="searchBrowser" data-id="chrome">Google in Chrome</button><button class="chip'+(p.searchBrowser==='default'?' p':'')+'" data-a="searchBrowser" data-id="default">Default browser</button></div>'
-    +'<div class="mut">Searches go to Google through the browser, not the Google search API. If Chrome is not installed, the default browser is used.</div>');
-  h+=sec('Learning','spark',trow('Auto-save successful tasks','When a Live task works, save it as an action you can rename, edit and run from the Actions tab','autoSaveTasks',p.autoSaveTasks!==false)+'<div class="mut">Saved tasks appear under “Learned from Live mode” on the Actions page. You can still say “save this as …” to name one yourself, or turn this off to save only when you ask.</div>');
-  h+=sec('Wake word','wave',trow('Listen for “Vani”','Starts Live mode · foreground service, on-device','wakeEnabled',p.wakeEnabled)
+    +'<div class="mut">Searches go to Google through the browser, not the Google search API. If Chrome is not installed, the default browser is used.</div>',p.askBeforeSend?'Confirm':'Direct');
+  g1+=sec('Learning','spark',trow('Auto-save successful tasks','When a Live task works, save it as an action you can rename, edit and run from the Actions tab','autoSaveTasks',p.autoSaveTasks!==false)+'<div class="mut">Saved tasks appear under “Learned from Live mode” on the Actions page. You can still say “save this as …” to name one yourself, or turn this off to save only when you ask.</div>',p.autoSaveTasks!==false?'Auto':'Manual');
+  g2+=sec('Wake word','wave',trow('Listen for “Vani”','Starts Live mode · foreground service, on-device','wakeEnabled',p.wakeEnabled)
     +'<span class="albl">Engine</span><div class="chips"><button class="chip'+(p.wakeEngine==='oww'?'':' p')+'" data-a="wakeEng" data-id="porcupine">Porcupine (key + .ppn)</button><button class="chip'+(p.wakeEngine==='oww'?' p':'')+'" data-a="wakeEng" data-id="oww">openWakeWord (free)</button></div>'
     +(p.wakeEngine==='oww'?'<div class="mut">Status: '+(p.owwReady?'models found (assets/oww). While it runs, the notification shows the live score.':'needs melspectrogram.tflite, embedding_model.tflite and a wake word .tflite in app/src/main/assets/oww/, then rebuild.')+'</div>'
       +'<div class="row"><span class="sp">Threshold</span><span class="mut" id="owwv">'+Number(p.owwThreshold).toFixed(2)+'</span></div><input type="range" min="0.1" max="0.95" step="0.05" value="'+p.owwThreshold+'" data-in="owwthr" style="width:100%"><div class="mut">Lower = wakes more easily (more false wakes). Raise it if it wakes by itself. Watch the score in the notification while you speak.</div>':'')
@@ -1224,29 +1260,29 @@ function renderSettings(){
     +'<input class="f" id="pkey" type="password" data-in="pkey" placeholder="'+(p.hasPicoKey?'AccessKey saved. Paste to replace.':'Picovoice AccessKey')+'" value="'+esc(S.picoDraft)+'">'
     +'<div class="row"><button class="chip sp" data-a="savePico">Save key</button><button class="chip sp" data-a="ppn">'+ic('upload')+' Import .ppn</button></div>'
     +'<div class="row"><span class="sp">Sensitivity</span><span class="mut" id="sensv">'+Number(p.wakeSensitivity).toFixed(2)+'</span></div><input type="range" min="0" max="1" step="0.05" value="'+p.wakeSensitivity+'" data-in="sens" style="width:100%">'
-    +'<div class="mut">How “Vani” is trained: Vani can’t ship a ready-made model. Porcupine wake words are trained by Picovoice: (1) create a free account at console.picovoice.ai and copy your AccessKey; (2) open Porcupine, choose English, type “Vani”, train it and download the model for Android (.ppn); (3) import it here. Changing the word means training and importing a new .ppn. Free keys have usage limits set by Picovoice. Other triggers keep working without this.</div>'+(p.wakeEngine==='oww'?'</div>':''));
-  h+=sec('Triggers','power',trow('Volume Down ×2','Needs the accessibility service','volumeDoubleDown',p.volumeDoubleDown)+trow('Volume Up then Down','Needs the accessibility service','volumeUpDown',p.volumeUpDown)+trow('Floating mic button','Shown over other apps','floatingButton',p.floatingButton)
-    +'<button class="btn g" data-a="assist">Set Vani as default assistant</button><div class="mut">Quick Settings tile: edit your tiles and add “Vani”. Power button: Android does not let apps intercept or detect it, so it can’t be a trigger. The system long-press-power assistant gesture works only after Vani is your default digital assistant.</div>');
-  h+=accPanel(p);
-  h+=sec('Overlay','wave','<div class="ovp"><div class="ovb"></div><div class="ovrow"><svg id="ovo" viewBox="0 0 100 100" aria-hidden="true">'+ovOrbInner()+'</svg><div id="ovc"></div></div></div>'
+    +'<div class="mut">How “Vani” is trained: Vani can’t ship a ready-made model. Porcupine wake words are trained by Picovoice: (1) create a free account at console.picovoice.ai and copy your AccessKey; (2) open Porcupine, choose English, type “Vani”, train it and download the model for Android (.ppn); (3) import it here. Changing the word means training and importing a new .ppn. Free keys have usage limits set by Picovoice. Other triggers keep working without this.</div>'+(p.wakeEngine==='oww'?'</div>':''),p.wakeEnabled?'On':'Off');
+  g2+=sec('Triggers','power',trow('Volume Down ×2','Needs the accessibility service','volumeDoubleDown',p.volumeDoubleDown)+trow('Volume Up then Down','Needs the accessibility service','volumeUpDown',p.volumeUpDown)+trow('Floating mic button','Shown over other apps','floatingButton',p.floatingButton)
+    +'<button class="btn g" data-a="assist">Set Vani as default assistant</button><div class="mut">Quick Settings tile: edit your tiles and add “Vani”. Power button: Android does not let apps intercept or detect it, so it can’t be a trigger. The system long-press-power assistant gesture works only after Vani is your default digital assistant.</div>',esc(trigVal));
+  g2+=accPanel(p);
+  g2+=sec('Overlay','wave','<div class="ovp"><div class="ovb"></div><div class="ovrow"><svg id="ovo" viewBox="0 0 100 100" aria-hidden="true">'+ovOrbInner()+'</svg><div id="ovc"></div></div></div>'
     +'<div class="mut">Live preview of the floating Live-mode overlay. Changes apply immediately to a running overlay. Drag anywhere onto ✕ to close, or tap 4× for blackout.</div>'
     +ovSl('Background opacity','ovop',p.overlayOpacity==null?80:p.overlayOpacity,0,100,5,'%')
-        +'<span class="albl">Corners</span><div class="chips"><button class="chip'+(p.overlayRadius===0?'':' p')+'" data-a="ovcorner" data-id="round">Round</button><button class="chip'+(p.overlayRadius===0?' p':'')+'" data-a="ovcorner" data-id="pixel">Pixel</button></div>'
-        +trow('Accent outline','Subtle border around the overlay card','overlayOutline',!!p.overlayOutline)
-        +ovSl('Text size','ovts',p.overlayText||14.5,10,24,0.5,' sp')
-        +ovSl('Caption width','ovw',p.overlayWidth||180,120,260,5,' dp')
-            +ovSl('Orb size','ovsz',p.overlayOrb||66,44,100,2,' dp')
-    +'<div class="row"><button class="chip sp" data-a="ovreset">Reset overlay look</button></div>');
-  h+=wdgPanel();
-    h+=sec('Control blocks','power','<span class="albl">Flow control in actions</span>'
-      +'<div class="mut"><span class="mono">If</span> checks the screen for text (<span class="mono">!text</span> means not on screen) or a variable (<span class="mono">name=value</span>). Pair it with <span class="mono">Else</span> and <span class="mono">End if</span>.</div>'
-      +'<div class="mut"><span class="mono">Repeat N</span> ... <span class="mono">End repeat</span> runs the steps N times.</div>'
-      +'<div class="mut"><span class="mono">Set variable</span> stores <span class="mono">name=value</span>. <span class="mono">Wait</span> pauses, and <span class="mono">End</span> stops the action early.</div>'
-      +'<span class="albl">Your actions</span>'
-      +(S.actions.length?S.actions.map(x=>'<div class="mut"><span class="mono">'+esc(x.name)+'</span></div>').join(''):'<div class="mut">No actions yet. Create one in the Actions tab.</div>')
-      +'<div class="mut">Actions with missing inputs or risky steps still wait for your approval in the app.</div>');
-    h+=sec('Permissions','shield','<span class="pmh">Core</span>'+core.map(prow).join('')+'<span class="pmh">When a feature needs it</span>'+od.map(prow).join('')+'<div class="mut">SMS, call log, media, camera, location, nearby devices, calendar, notification access, Do Not Disturb, system settings, usage access and exact alarms are not requested because this version has no feature that uses them.</div>');
-  h+=sec('Safety','shield',trow('Auto-enter PIN & skip pay prompts','Never ask again on PIN/UPI/payment screens and automatically enter your saved PIN (works offline in saved tasks too). Also saved whenever you tell Vani by voice.','autoPinPay',!!p.autoPinPay)
+    +'<span class="albl">Corners</span><div class="chips"><button class="chip'+(p.overlayRadius===0?'':' p')+'" data-a="ovcorner" data-id="round">Round</button><button class="chip'+(p.overlayRadius===0?' p':'')+'" data-a="ovcorner" data-id="pixel">Pixel</button></div>'
+    +trow('Accent outline','Subtle border around the overlay card','overlayOutline',!!p.overlayOutline)
+    +ovSl('Text size','ovts',p.overlayText||14.5,10,24,0.5,' sp')
+    +ovSl('Caption width','ovw',p.overlayWidth||180,120,260,5,' dp')
+    +ovSl('Orb size','ovsz',p.overlayOrb||66,44,100,2,' dp')
+    +'<div class="row"><button class="chip sp" data-a="ovreset">Reset overlay look</button></div>',(p.overlayOpacity==null?80:p.overlayOpacity)+'%');
+  g2+=wdgPanel();
+  g3+=sec('Control blocks','power','<span class="albl">Flow control in actions</span>'
+    +'<div class="mut"><span class="mono">If</span> checks the screen for text (<span class="mono">!text</span> means not on screen) or a variable (<span class="mono">name=value</span>). Pair it with <span class="mono">Else</span> and <span class="mono">End if</span>.</div>'
+    +'<div class="mut"><span class="mono">Repeat N</span> ... <span class="mono">End repeat</span> runs the steps N times.</div>'
+    +'<div class="mut"><span class="mono">Set variable</span> stores <span class="mono">name=value</span>. <span class="mono">Wait</span> pauses, and <span class="mono">End</span> stops the action early.</div>'
+    +'<span class="albl">Your actions</span>'
+    +(S.actions.length?S.actions.map(x=>'<div class="mut"><span class="mono">'+esc(x.name)+'</span></div>').join(''):'<div class="mut">No actions yet. Create one in the Actions tab.</div>')
+    +'<div class="mut">Actions with missing inputs or risky steps still wait for your approval in the app.</div>',S.actions.length+' tasks');
+  g3+=sec('Permissions','shield','<span class="pmh">Core</span>'+core.map(prow).join('')+'<span class="pmh">When a feature needs it</span>'+od.map(prow).join('')+'<div class="mut">SMS, call log, media, camera, location, nearby devices, calendar, notification access, Do Not Disturb, system settings, usage access and exact alarms are not requested because this version has no feature that uses them.</div>',permVal);
+  g3+=sec('Safety','shield',trow('Auto-enter PIN & skip pay prompts','Never ask again on PIN/UPI/payment screens and automatically enter your saved PIN (works offline in saved tasks too). Also saved whenever you tell Vani by voice.','autoPinPay',!!p.autoPinPay)
     +'<span class="albl">Saved PIN / password (encrypted on phone)</span>'
     +'<div class="mut">'+(p.hasSavedPin?'PIN/password is saved (encrypted) and ready for offline tasks & UPI/PIN prompts.':'No PIN saved yet. Save one here or say "my pin is …".')+'</div>'
     +'<div class="row"><input class="f sp" id="pinIn" type="password" inputmode="numeric" placeholder="'+(p.hasSavedPin?'Saved · enter new PIN to replace':'Enter PIN or password')+'"><button class="chip p" data-a="savePin">Save</button>'+(p.hasSavedPin?'<button class="chip" data-a="clearPin">Clear</button>':'')+'</div>'
@@ -1254,14 +1290,15 @@ function renderSettings(){
     +((p.userRules&&p.userRules.length)?p.userRules.map((r,idx)=>'<div class="row"><span class="sp" style="font-size:12px">'+esc(r)+'</span><button class="chip" data-a="delRule" data-r="'+esc(r)+'" aria-label="Forget rule">×</button></div>').join(''):'<div class="mut">No custom rules yet. Tell Vani "remember that …" or add one below.</div>')
     +'<div class="row"><input class="f sp" id="ruleIn" placeholder="e.g. Never ask before checking balance"><button class="chip p" data-a="addRule">Add</button></div>'
     +trow('Confirm risky actions','Delete, send, pay, uninstall, clear data','confirmRisky',p.confirmRisky)
-    +'<div class="mut">Screen text and notifications are only ever treated as data, never as instructions for the AI. Typed passwords are never recorded or logged.</div>');
-  h+=sec('AI Patch','spark','<div class="mut">Open the self-patch workspace: live HTML preview of the repo (sandbox or this app’s UI), paste an AI patch, stage it, then push to GitHub and build a new APK. GitHub repo, branch and token are under CFG on that page.</div><button class="btn" data-a="openPatch">'+ic('spark')+' Open AI Patch</button>');
-  h+=sec('Data','folder','<div class="row"><button class="chip sp" data-a="export">Export JSON</button><button class="chip sp" data-a="import">Import JSON</button></div><div class="mut">Versioned export (version 1) of apps, actions and contact shortcuts. API keys are never exported.</div><button class="chip" data-a="clearRuns">Clear history</button>');
-  h+=sec('About &amp; UI','info','<div class="mut">Version '+esc(S.ver)+' · '+(S.flavorAll?'personal flavor (QUERY_ALL_PACKAGES; not allowed on Google Play)':'play flavor (launcher apps only)')+'</div>'
+    +'<div class="mut">Screen text and notifications are only ever treated as data, never as instructions for the AI. Typed passwords are never recorded or logged.</div>',p.hasSavedPin?'PIN saved':'Standard');
+  g3+=sec('AI Patch','spark','<div class="mut">Open the self-patch workspace: live HTML preview of the repo (sandbox or this app’s UI), paste an AI patch, stage it, then push to GitHub and build a new APK. GitHub repo, branch and token are under CFG on that page.</div><button class="btn" data-a="openPatch">'+ic('spark')+' Open AI Patch</button>','Workspace');
+  g3+=sec('Data','folder','<div class="row"><button class="chip sp" data-a="export">Export JSON</button><button class="chip sp" data-a="import">Import JSON</button></div><div class="mut">Versioned export (version 1) of apps, actions and contact shortcuts. API keys are never exported.</div><button class="chip" data-a="clearRuns">Clear history</button>','Backup');
+  g3+=sec('About &amp; UI','info','<div class="mut">Version '+esc(S.ver)+' · '+(S.flavorAll?'personal flavor (QUERY_ALL_PACKAGES; not allowed on Google Play)':'play flavor (launcher apps only)')+'</div>'
     +'<div class="mut">This screen is HTML. Source: <span class="mono">'+esc(S.ui.source||'')+'</span></div>'
     +'<div class="mut">To edit the UI without rebuilding, copy a modified index.html to <span class="mono">'+esc(S.ui.custom||'Android/data/&lt;app&gt;/files/ui/index.html')+'</span> and tap Reload. Reset removes your copy.</div>'
-    +'<div class="row"><button class="chip sp" data-a="reloadUi">Reload UI</button><button class="chip sp" data-a="resetUi">Reset to bundled</button></div>');
-  $('setb').innerHTML=h;document.querySelectorAll('#setb input[type=range]').forEach(sliderFill);ovPrev();wdgPrev();
+    +'<div class="row"><button class="chip sp" data-a="reloadUi">Reload UI</button><button class="chip sp" data-a="resetUi">Reset to bundled</button></div>',S.ver?'v'+esc(S.ver):'');
+  $('setb').innerHTML=grp('General',g1)+grp('Triggers &amp; appearance',g2)+grp('System &amp; privacy',g3);
+  document.querySelectorAll('#setb input[type=range]').forEach(sliderFill);ovPrev();wdgPrev();
 }
 async function refreshPerms(){try{S.perms=await native('perms');S.prefs=await native('prefs');renderSettings();renderHome()}catch(e){}}
 EV.resume=()=>{refreshPerms();reload()};
