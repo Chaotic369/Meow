@@ -357,7 +357,8 @@ class OverlayManager(private val ctx: Context) {
         private val tClock = TextView(c)
         private val tBtns = LinearLayout(c)
         private val tIcons = ArrayList<SvgIconView>()
-        private val tPause: SvgIconView
+        private val tPills = ArrayList<TextView>()
+        private val tPause: TextView
         private val bg = GradientDrawable()
         private val want = HashMap<View, Boolean>()
         var isLightSurface = true
@@ -390,28 +391,36 @@ class OverlayManager(private val ctx: Context) {
             talkRow.addView(orb, LinearLayout.LayoutParams(dp(40), dp(40)))
             talkRow.addView(cap, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(2) })
 
-            tLabel.apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; visibility = GONE; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); includeFontPadding = false; setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12.5f) }
-            tClock.apply { typeface = Typeface.create("sans-serif-medium", Typeface.BOLD); fontFeatureSettings = "tnum"; includeFontPadding = false; letterSpacing = 0.01f; maxLines = 1 }
+            tLabel.apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; visibility = GONE; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); includeFontPadding = false; setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12f) }
+            tClock.apply { typeface = Typeface.create("sans-serif-medium", Typeface.BOLD); fontFeatureSettings = "tnum"; includeFontPadding = false; letterSpacing = -0.01f; maxLines = 1 }
+            fun pillBtn(label: String, onClick: () -> Unit) = TextView(c).apply {
+                text = label; textSize = 11.5f; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setPadding(dp(11), dp(5), dp(11), dp(5))
+                background = GradientDrawable().apply { cornerRadius = dp(999).toFloat(); setColor(Color.parseColor("#F1F3F6")) }
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(3); marginEnd = dp(3) }
+                setOnClickListener { onClick() }
+                tPills.add(this)
+            }
             fun icon(path: String, desc: String, onClick: () -> Unit) = SvgIconView(c, path).apply {
-                contentDescription = desc; alpha = 0.85f; setPadding(dp(6), dp(6), dp(6), dp(6))
-                layoutParams = LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginStart = dp(2); marginEnd = dp(2) }
+                contentDescription = desc; alpha = 0.8f; setPadding(dp(5), dp(5), dp(5), dp(5))
+                layoutParams = LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginStart = dp(2); marginEnd = dp(2) }
                 setOnClickListener { onClick() }
                 tIcons.add(this)
             }
-            tPause = icon(SVG_PAUSE, "Pause") { BlackoutOverlay.togglePause() }
-            tBtns.orientation = LinearLayout.HORIZONTAL; tBtns.gravity = Gravity.CENTER; tBtns.visibility = GONE
+            tPause = pillBtn("Pause") { BlackoutOverlay.togglePause() }
+            tBtns.orientation = LinearLayout.HORIZONTAL; tBtns.gravity = Gravity.CENTER_VERTICAL; tBtns.visibility = GONE
             tBtns.addView(tPause)
-            tBtns.addView(icon(SVG_RESTART, "Restart") { BlackoutOverlay.restartTimer() })
-            tBtns.addView(icon(SVG_STOP, "Cancel") { BlackoutOverlay.close() })
+            tBtns.addView(pillBtn("Reset") { BlackoutOverlay.restartTimer() })
             tBtns.addView(icon(SVG_BLACKOUT, "Blackout") { BlackoutOverlay.enterBlackoutFromMain() })
+            tBtns.addView(icon(SVG_STOP, "Cancel") { BlackoutOverlay.close() })
             want[tBtns] = false
 
             tBox.orientation = LinearLayout.VERTICAL; tBox.gravity = Gravity.CENTER_HORIZONTAL; tBox.visibility = GONE
-            tBox.minimumWidth = dp(96)
-            tBox.setPadding(dp(8), dp(2), dp(8), dp(2))
-            tBox.addView(tLabel, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(2) })
+            tBox.minimumWidth = dp(124)
+            tBox.setPadding(dp(10), dp(4), dp(10), dp(4))
             tBox.addView(tClock, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-            tBox.addView(tBtns, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
+            tBox.addView(tLabel, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
+            tBox.addView(tBtns, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
 
             val slot = FrameLayout(c)
             slot.addView(talkRow, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL or Gravity.START))
@@ -448,6 +457,8 @@ class OverlayManager(private val ctx: Context) {
             tClock.setTextColor(look.time)
             tClock.setTextSize(TypedValue.COMPLEX_UNIT_DIP, look.size)
             tIcons.forEach { it.setColor(iconColor) }
+            val pillBg = if (isLight) Color.parseColor("#F1F3F6") else 0x22FFFFFF
+            tPills.forEach { p -> p.setTextColor(iconColor); (p.background as? GradientDrawable)?.setColor(pillBg) }
             invalidate()
         }
 
@@ -455,7 +466,7 @@ class OverlayManager(private val ctx: Context) {
             tLabel.text = f.label
             tLabel.visibility = if (f.label.isBlank()) GONE else VISIBLE
             tClock.text = f.clock
-            tPause.setPath(if (f.paused) SVG_PLAY else SVG_PAUSE)
+            tPause.text = if (f.paused) "Start" else "Pause"
             tPause.visibility = if (f.done) GONE else VISIBLE
         }
 

@@ -4,14 +4,18 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.RectF
+import android.provider.Settings
 import android.view.View
 import androidx.core.graphics.ColorUtils
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.min
+import kotlin.math.sin
 
 /**
- * Minimalist static overlay Vani orb matching the borderless white UI:
- * zero animations, soft circular badge, crisp mic or waveform icon.
+ * Smooth reactive dot-matrix particle orb for the floating Live overlay:
+ * blends seamlessly between Idle, Listening, Thinking/Working, and Speaking styles.
  */
 class OrbView(ctx: Context) : View(ctx) {
     var accent = 0xFF18181B.toInt()
@@ -41,63 +45,87 @@ class OrbView(ctx: Context) : View(ctx) {
 
     @Volatile var liveActive = false
     @Volatile var strokeMul = 1f
-    fun push(l: Float) {}
+    @Volatile private var level = 0f
+    fun push(l: Float) { if (l > level) level = l.coerceIn(0f, 1f) }
 
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
+    private val still = runCatching { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
+    private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+
+    private data class Dot(val ri: Int, val a: Float, val r0: Float, val sz: Float, val al: Float, val sp: Float)
+    private val dots = ArrayList<Dot>().apply {
+        val specs = arrayOf(
+            floatArrayOf(18f, 14f, 3.0f, 0.92f, 0.22f),
+            floatArrayOf(30f, 20f, 2.0f, 0.48f, -0.15f),
+            floatArrayOf(41f, 24f, 1.55f, 0.28f, 0.10f)
+        )
+        for (ri in specs.indices) {
+            val sp = specs[ri]
+            val n = sp[1].toInt()
+            for (i in 0 until n) {
+                add(Dot(ri, (i * 2.0 * PI / n).toFloat(), sp[0], sp[2], sp[3], sp[4]))
+            }
+        }
     }
-    private val bar = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val rect = RectF()
+
+    private var t = 0f
+    private var last = 0L
+    private var wL = 0f
+    private var wS = 0f
+    private var wW = 0f
 
     override fun onDraw(c: Canvas) {
         val size = min(width, height).toFloat()
         if (size <= 0f) return
+        val now = System.nanoTime()
+        val dt = if (last == 0L) 0.016f else min(0.05f, (now - last) / 1_000_000_000f)
+        last = now
+        if (!still) t += dt
+        level *= exp(-dt * 4.5f)
+
+        val k = min(1f, dt * 2.6f)
+        wL += ((if (mode == 1) 1f else 0f) - wL) * k
+        wS += ((if (mode == 2) 1f else 0f) - wS) * k
+        wW += ((if (mode == 3) 1f else 0f) - wW) * k
+        val wI = (1f - wL - wS - wW).coerceAtLeast(0f)
+        val act = (wL + wS + wW).coerceIn(0f, 1f)
+
+        val baseInk = if (onLight) Color.parseColor("#111827") else Color.WHITE
+        val activeInk = if (onLight && ColorUtils.calculateLuminance(accent) > 0.72) baseInk else accent
+        val ink = ColorUtils.blendARGB(baseInk, activeInk, act * 0.8f)
+
         val s = size / 100f
-        val active = mode != 0
-        val ink = when {
-            active -> if (onLight && ColorUtils.calculateLuminance(accent) > 0.72) Color.parseColor("#111827") else accent
-            onLight -> Color.parseColor("#111827")
-            else -> Color.WHITE
-        }
-        val bg = when {
-            active && onLight -> ColorUtils.setAlphaComponent(ink, 0x1A)
-            active -> ColorUtils.setAlphaComponent(ink, 0x26)
-            onLight -> Color.parseColor("#F3F4F7")
-            else -> 0x1EFFFFFF
-        }
+        val breath = sin(t * 1.25f) * 1.8f
 
         c.save()
         c.translate((width - size) / 2f, (height - size) / 2f)
         c.scale(s, s)
 
-        fill.color = bg
-        c.drawCircle(50f, 50f, 44f, fill)
-
-        if (mode == 1) {
-            bar.color = ink
-            val hs = floatArrayOf(12f, 22f, 30f, 22f, 12f)
-            for (i in 0 until 5) {
-                val h = hs[i]
-                val x = 50f - 18f + i * 9f
-                rect.set(x - 2.3f, 50f - h / 2f, x + 2.3f, 50f + h / 2f)
-                c.drawRoundRect(rect, 2.3f, 2.3f, bar)
-            }
-        } else {
-            line.color = ink
-            line.strokeWidth = 4.2f * strokeMul
-            rect.set(43.5f, 31f, 56.5f, 52.5f)
-            c.drawRoundRect(rect, 6.5f, 6.5f, line)
-            rect.set(36f, 36.5f, 64f, 64f)
-            c.drawArc(rect, 0f, 180f, false, line)
-            c.drawLine(36f, 49f, 36f, 50.5f, line)
-            c.drawLine(64f, 49f, 64f, 50.5f, line)
-            c.drawLine(50f, 64f, 50f, 71f, line)
-            c.drawLine(44f, 71f, 56f, 71f, line)
+        for (i in dots.indices) {
+            val d = dots[i]
+            val ang = d.a +
+                (t * d.sp * 0.8f) * wI +
+                (t * d.sp * 1.2f) * wL +
+                (t * (if (d.ri % 2 == 0) 0.85f else -0.65f)) * wW +
+                (t * d.sp * 1.5f) * wS
+            val lw = sin(t * 2.8f - d.ri * 1.05f)
+            val rad = d.r0 +
+                (breath * (0.6f + d.ri * 0.25f)) * wI +
+                (lw * (2.6f + d.ri * 0.7f) + level * 5.0f) * wL +
+                (-2.2f + sin(ang * 2f + t * 2.6f + d.ri) * 2.0f) * wW +
+                ((sin(ang * 3f + t * 3.1f) * 3.8f + cos(ang * 2f - t * 2.2f) * 2.4f + level * 4.5f) * (0.6f + d.ri * 0.2f)) * wS
+            val ws = 0.5f + 0.5f * cos(ang - t * 2.8f - d.ri * 0.6f)
+            val sz = d.sz * (1f + wL * maxOf(0f, lw) * 0.30f + wW * ws * 0.42f + wS * 0.25f + level * 0.35f)
+            val al = (d.al * (0.9f + 0.22f * act + wW * ws * 0.5f + wL * maxOf(0f, lw) * 0.35f + level * 0.25f)).coerceIn(0f, 1f)
+            dot.color = ColorUtils.setAlphaComponent(ink, (al * 255).toInt())
+            c.drawCircle(50f + cos(ang) * rad, 50f + sin(ang) * rad, sz, dot)
         }
 
+        val sa = t * (0.4f + wW * 1.9f + wS * 0.8f + wL * 0.5f) - (PI / 3.0).toFloat()
+        val sr = 24f + wS * sin(t * 3f) * 2f
+        dot.color = activeInk
+        c.drawCircle(50f + cos(sa) * sr, 50f + sin(sa) * sr, 3.2f, dot)
+
         c.restore()
+        if (!still && isAttachedToWindow && visibility == VISIBLE) postInvalidateOnAnimation()
     }
 }
