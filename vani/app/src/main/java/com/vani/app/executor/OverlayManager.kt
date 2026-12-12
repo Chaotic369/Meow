@@ -376,6 +376,31 @@ class OverlayManager(private val ctx: Context) {
         private val tPills = ArrayList<TextView>()
         private val tPause: TextView
         private val bg = GradientDrawable()
+        private val tSweep = object : Drawable() {
+            private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            private val arcRect = android.graphics.RectF()
+            var progress: Float = 0.7f
+                set(v) { field = v.coerceIn(0f, 1f); invalidateSelf() }
+            var onLight: Boolean = true
+            override fun draw(c: Canvas) {
+                val b = bounds; if (b.isEmpty) return
+                val cx = b.exactCenterX(); val cy = b.exactCenterY()
+                val r = minOf(b.width(), b.height()) * 0.56f
+                val warm = if (onLight) Color.parseColor("#FB923C") else Color.parseColor("#F97316")
+                p.shader = android.graphics.RadialGradient(
+                    cx, cy, r.coerceAtLeast(1f),
+                    intArrayOf(ColorUtils.setAlphaComponent(warm, if (onLight) 0x56 else 0x48), ColorUtils.setAlphaComponent(warm, if (onLight) 0x26 else 0x1E), 0),
+                    floatArrayOf(0f, 0.62f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                arcRect.set(cx - r, cy - r, cx + r, cy + r)
+                val sweep = (progress * 360f).coerceIn(0f, 360f)
+                if (sweep > 1f) c.drawArc(arcRect, -90f, sweep, true, p)
+            }
+            override fun setAlpha(alpha: Int) { p.alpha = alpha; invalidateSelf() }
+            override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf; invalidateSelf() }
+            @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
+        }
         private val want = HashMap<View, Boolean>()
         var isLightSurface = true
         val params: WindowManager.LayoutParams = lp(Gravity.TOP or Gravity.START, 0).apply { x = dp(10) - shH; y = dp(84) - shTop }
@@ -477,32 +502,6 @@ class OverlayManager(private val ctx: Context) {
             val pillBg = if (isLight) Color.parseColor("#F1F3F6") else 0x22FFFFFF
             tPills.forEach { p -> p.setTextColor(iconColor); (p.background as? GradientDrawable)?.setColor(pillBg) }
             invalidate()
-        }
-
-        private val tSweep = object : Drawable() {
-            private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            private val arcRect = android.graphics.RectF()
-            var progress: Float = 0.7f
-                set(v) { field = v.coerceIn(0f, 1f); invalidateSelf() }
-            var onLight: Boolean = true
-            override fun draw(c: Canvas) {
-                val b = bounds; if (b.isEmpty) return
-                val cx = b.exactCenterX(); val cy = b.exactCenterY()
-                val r = minOf(b.width(), b.height()) * 0.56f
-                val warm = if (onLight) Color.parseColor("#FB923C") else Color.parseColor("#F97316")
-                p.shader = android.graphics.RadialGradient(
-                    cx, cy, r.coerceAtLeast(1f),
-                    intArrayOf(ColorUtils.setAlphaComponent(warm, if (onLight) 0x56 else 0x48), ColorUtils.setAlphaComponent(warm, if (onLight) 0x26 else 0x1E), 0),
-                    floatArrayOf(0f, 0.62f, 1f),
-                    Shader.TileMode.CLAMP
-                )
-                arcRect.set(cx - r, cy - r, cx + r, cy + r)
-                val sweep = (progress * 360f).coerceIn(0f, 360f)
-                if (sweep > 1f) c.drawArc(arcRect, -90f, sweep, true, p)
-            }
-            override fun setAlpha(alpha: Int) { p.alpha = alpha; invalidateSelf() }
-            override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf; invalidateSelf() }
-            @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
         }
 
         fun setTimerProgress(p: Float) {
