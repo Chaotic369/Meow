@@ -378,18 +378,33 @@ class OverlayManager(private val ctx: Context) {
         private val bg = GradientDrawable()
         private val tSweep = object : Drawable() {
             private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            private val baseP = Paint(Paint.ANTI_ALIAS_FLAG)
             private val arcRect = android.graphics.RectF()
-            var progress: Float = 0.7f
+            var progress: Float = 0f
                 set(v) { field = v.coerceIn(0f, 1f); invalidateSelf() }
             var onLight: Boolean = true
             override fun draw(c: Canvas) {
                 val b = bounds; if (b.isEmpty) return
                 val cx = b.exactCenterX(); val cy = b.exactCenterY()
                 val r = minOf(b.width(), b.height()) * 0.56f
-                val warm = if (onLight) Color.parseColor("#FB923C") else Color.parseColor("#F97316")
+                val green = Color.parseColor("#22C55E")
+                val yellow = Color.parseColor("#EAB308")
+                val red = Color.parseColor("#EF4444")
+                val tint = if (progress <= 0.5f) {
+                    ColorUtils.blendARGB(green, yellow, (progress * 2f).coerceIn(0f, 1f))
+                } else {
+                    ColorUtils.blendARGB(yellow, red, ((progress - 0.5f) * 2f).coerceIn(0f, 1f))
+                }
+                baseP.shader = android.graphics.RadialGradient(
+                    cx, cy, r.coerceAtLeast(1f),
+                    intArrayOf(ColorUtils.setAlphaComponent(tint, if (onLight) 0x28 else 0x22), 0),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+                c.drawCircle(cx, cy, r, baseP)
                 p.shader = android.graphics.RadialGradient(
                     cx, cy, r.coerceAtLeast(1f),
-                    intArrayOf(ColorUtils.setAlphaComponent(warm, if (onLight) 0x56 else 0x48), ColorUtils.setAlphaComponent(warm, if (onLight) 0x26 else 0x1E), 0),
+                    intArrayOf(ColorUtils.setAlphaComponent(tint, if (onLight) 0x62 else 0x52), ColorUtils.setAlphaComponent(tint, if (onLight) 0x2C else 0x24), 0),
                     floatArrayOf(0f, 0.62f, 1f),
                     Shader.TileMode.CLAMP
                 )
@@ -397,8 +412,8 @@ class OverlayManager(private val ctx: Context) {
                 val sweep = (progress * 360f).coerceIn(0f, 360f)
                 if (sweep > 1f) c.drawArc(arcRect, -90f, sweep, true, p)
             }
-            override fun setAlpha(alpha: Int) { p.alpha = alpha; invalidateSelf() }
-            override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf; invalidateSelf() }
+            override fun setAlpha(alpha: Int) { p.alpha = alpha; baseP.alpha = alpha; invalidateSelf() }
+            override fun setColorFilter(cf: ColorFilter?) { p.colorFilter = cf; baseP.colorFilter = cf; invalidateSelf() }
             @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
         }
         private val want = HashMap<View, Boolean>()

@@ -679,16 +679,25 @@ Tools: switch_mode(mode), vani_settings(action,key,value), window_manage(action,
             return runTimer("blackout_off")
         }
 
-        // 2. Blackout / Black mode ON
-        if (Regex("\\b(black\\s*out|black\\s*mode)\\b").containsMatchIn(norm)) {
-            return runTimer("blackout")
+        // 1b. Blackout theme toggle (white / black)
+        val inBlk = com.vani.app.executor.BlackoutOverlay.black
+        if (Regex("\\b(black\\s*out|black\\s*mode)\\b").containsMatchIn(norm) || inBlk) {
+            if (Regex("\\b(white|light)\\b").containsMatchIn(norm) && Regex("\\b(black\\s*out|make|set|switch|change|turn|theme|mode|screen)\\b").containsMatchIn(norm)) {
+                return runTimer("blackout_white")
+            }
+            if (Regex("\\b(dark|black)\\b").containsMatchIn(norm) && Regex("\\b(make|set|switch|change|turn)\\b").containsMatchIn(norm) &&
+                (Regex("\\b(black\\s*out|theme|screen)\\b").containsMatchIn(norm) || inBlk)) {
+                return runTimer("blackout_black")
+            }
         }
 
-        // 2b. Blackout / overlay item controls: solo timer, show/hide/remove orb, notes, music, clock, timer
-        val inBlk = com.vani.app.executor.BlackoutOverlay.black
+        // 2. Blackout / overlay item controls: solo timer, hide/show everything, orb, notes, stats, music, clock, caption, timer
         if (Regex("\\b(solo\\s+(?:the\\s+)?timer|timer\\s+solo|only\\s+show\\s+(?:the\\s+)?timer|show\\s+only\\s+(?:the\\s+)?timer|timer\\s+only|focus\\s+(?:on\\s+)?(?:the\\s+)?timer)\\b").containsMatchIn(norm) ||
             (inBlk && Regex("\\b(hide|remove|fade\\s+out)\\s+(?:everything|all)\\s+else\\b").containsMatchIn(norm))) {
             return runTimer("solo_timer")
+        }
+        if (inBlk && Regex("\\b(hide|remove|clear)\\s+(?:everything|all(?:\\s+items)?|the\\s+screen)\\b|\\bblank\\s+screen\\b").containsMatchIn(norm)) {
+            return runTimer("hide_all")
         }
         if (inBlk && Regex("\\b(show\\s+(?:everything|all)|unsolo|exit\\s+solo|bring\\s+everything\\s+back|restore\\s+(?:all|screen))\\b").containsMatchIn(norm)) {
             return runTimer("show_all")
@@ -706,12 +715,22 @@ Tools: switch_mode(mode), vani_settings(action,key,value), window_manage(action,
             return runTimer("hide_timer")
         }
         if (inBlk || norm.contains("blackout") || norm.contains("black mode")) {
-            if (Regex("\\b(hide|remove)\\s+(?:the\\s+)?(?:notes?|to\\s*dos?|tasks?)\\b").containsMatchIn(norm)) return runTimer("hide_notes")
-            if (Regex("\\b(show|display|bring\\s+back)\\s+(?:the\\s+)?(?:notes?|to\\s*dos?|tasks?)\\b").containsMatchIn(norm)) return runTimer("show_notes")
-            if (Regex("\\b(hide|remove)\\s+(?:the\\s+)?(?:music|player|song)(?:\\s+card)?\\b").containsMatchIn(norm)) return runTimer("hide_music")
-            if (Regex("\\b(show|display|bring\\s+back)\\s+(?:the\\s+)?(?:music|player|song)(?:\\s+card)?\\b").containsMatchIn(norm)) return runTimer("show_music")
-            if (Regex("\\b(hide|remove)\\s+(?:the\\s+)?(?:clock|time|date|battery|hud|status)\\b").containsMatchIn(norm)) return runTimer("hide_hud")
-            if (Regex("\\b(show|display|bring\\s+back)\\s+(?:the\\s+)?(?:clock|date|battery|hud|status)\\b").containsMatchIn(norm)) return runTimer("show_hud")
+            if (Regex("\\b(hide|remove)\\s+(?:the\\s+)?(?:notes?|to\\s*dos?|tasks?|checklist)\\b").containsMatchIn(norm)) return runTimer("hide_notes")
+            if (Regex("\\b(show|display|bring\\s+back)\\s+(?:the\\s+)?(?:notes?|to\\s*dos?|tasks?|checklist)\\b").containsMatchIn(norm)) return runTimer("show_notes")
+            if (Regex("\\b(hide|remove)\\s+(?:the\\s+)?(?:device\\s+|system\\s+)?(?:stats?|battery|storage|ram|memory|screen\\s*time|status|info)\\b").containsMatchIn(norm)) return runTimer("hide_stats")
+            if (Regex("\\b(show|display|bring\\s+back)\\s+(?:the\\s+)?(?:device\\s+|system\\s+)?(?:stats?|battery|storage|ram|memory|screen\\s*time|status|info)\\b").containsMatchIn(norm)) return runTimer("show_stats")
+            if (Regex("\\b(hide|remove)\\s+(?:the\\s+)?(?:music|player|song|media)(?:\\s+card)?\\b").containsMatchIn(norm)) return runTimer("hide_music")
+            if (Regex("\\b(show|display|bring\\s+back)\\s+(?:the\\s+)?(?:music|player|song|media)(?:\\s+card)?\\b").containsMatchIn(norm)) return runTimer("show_music")
+            if (Regex("\\b(hide|remove)\\s+(?:the\\s+)?(?:clock|time|date|hud|header)\\b").containsMatchIn(norm)) return runTimer("hide_hud")
+            if (Regex("\\b(show|display|bring\\s+back)\\s+(?:the\\s+)?(?:clock|date|hud|header)\\b").containsMatchIn(norm)) return runTimer("show_hud")
+            if (Regex("\\b(hide|remove)\\s+(?:the\\s+)?(?:captions?|transcript(?:ion)?|subtitles?)\\b").containsMatchIn(norm)) return runTimer("hide_caption")
+            if (Regex("\\b(show|display|bring\\s+back)\\s+(?:the\\s+)?(?:captions?|transcript(?:ion)?|subtitles?)\\b").containsMatchIn(norm)) return runTimer("show_caption")
+        }
+
+        // 2c. Blackout / Black mode ON
+        if (Regex("\\b(black\\s*out|black\\s*mode)\\b").containsMatchIn(norm) &&
+            !Regex("\\b(darkness|dim|opacity|glow)\\b").containsMatchIn(norm)) {
+            return runTimer("blackout")
         }
 
         // 3. Stop / Cancel / Pause / Resume / Restart timer or stopwatch

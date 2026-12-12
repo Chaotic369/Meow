@@ -495,9 +495,9 @@ When you finish a task, say so in one short sentence. If the user says stop or g
                 "accent=${p.accent}, overlayOpacity=${p.overlayOpacity}, overlayBg=${p.overlayBg}, overlayText=${p.overlayText}, " +
                 "overlayRadius=${p.overlayRadius}, overlayWidth=${p.overlayWidth}, overlayOrb=${p.overlayOrb}, overlayOutline=${p.overlayOutline}, " +
                 "timerColor=${wObj.optString("time", "#FF453A")}, timerLabelColor=${wObj.optString("label", "#FFFFFF")}, timerSize=${wObj.optInt("size", 34)}, " +
-                "captionColor=${wObj.optString("cap", "#F8F5FF")}, blackoutDim=${wObj.optInt("dim", 100)}, blackoutOrb=${wObj.optBoolean("orb", true)}, " +
-                "edgeGlow=${wObj.optBoolean("glow", true)}, musicCard=${wObj.optBoolean("music", true)}, musicOpacity=${wObj.optInt("mop", 6)}, " +
-                "musicRadius=${wObj.optInt("mrad", 24)}, model=${p.model}, liveModel=${p.liveModel}"
+                "captionColor=${wObj.optString("cap", "#111827")}, blackoutTheme=${if (wObj.optBoolean("bdark", false)) "black" else "white"}, blackoutDim=${wObj.optInt("dim", 100)}, blackoutOrb=${wObj.optBoolean("orb", true)}, " +
+                "edgeGlow=${wObj.optBoolean("glow", false)}, musicCard=${wObj.optBoolean("music", true)}, musicOpacity=${wObj.optInt("mop", 7)}, " +
+                "musicRadius=${wObj.optInt("mrad", 22)}, model=${p.model}, liveModel=${p.liveModel}"
         }
 
         val k = rawKey.lowercase().replace("_", "").replace("-", "").replace(" ", "")
@@ -535,7 +535,8 @@ When you finish a task, say so in one short sentence. If the user says stop or g
                 "timercolor", "timecolor", "timertextcolor", "clockcolor" -> wObj.optString("time", "#FF453A")
                 "timerlabelcolor", "labelcolor" -> wObj.optString("label", "#FFFFFF")
                 "timersize", "timesize", "timertextsize" -> wObj.optInt("size", 34).toString()
-                "captioncolor", "transcriptioncolor", "transcriptiontextcolor", "captiontextcolor", "textcolor" -> wObj.optString("cap", "#F8F5FF")
+                "captioncolor", "transcriptioncolor", "transcriptiontextcolor", "captiontextcolor", "textcolor" -> wObj.optString("cap", "#111827")
+                "blackouttheme", "blackoutdark", "blackoutcolor", "blackoutbg", "bdark" -> if (wObj.optBoolean("bdark", false)) "black" else "white"
                 "blackoutdim", "blackoutdarkness", "darkness", "dim" -> wObj.optInt("dim", 100).toString()
                 "blackoutorb", "showorb" -> wObj.optBoolean("orb", true).toString()
                 "edgeglow", "glow" -> wObj.optBoolean("glow", true).toString()
@@ -648,6 +649,11 @@ When you finish a task, say so in one short sentence. If the user says stop or g
                 val hex = if (vl == "default" || vl == "reset") "#F8F5FF" else (parseColor(rawValue) ?: return "Unknown transcription colour '$rawValue'.")
                 saveWidget { it.put("cap", hex) }
                 return "Transcription text colour set to $rawValue."
+            }
+            "blackouttheme", "blackoutdark", "blackoutcolor", "blackoutbg", "bdark" -> {
+                val dark = vl.contains("black") || vl.contains("dark") || vl in setOf("true", "on", "yes", "1", "night")
+                saveWidget { it.put("bdark", dark) }
+                return if (dark) "Blackout mode set to black." else "Blackout mode set to white."
             }
             "blackoutdim", "blackoutdarkness", "darkness", "dim" -> {
                 val cur = wObj.optInt("dim", 100)
@@ -778,8 +784,8 @@ When you finish a task, say so in one short sentence. If the user says stop or g
             decl("launch_app", "Opens an installed app by its name, for example WhatsApp or Chrome.", "appName" to "Name of the app to open", required = listOf("appName")),
                         decl("web_search", "Opens a web search in the default browser. NEVER invent results: read ONLY what visibly loads on the attached screen (call wait_until settled if still loading).", "query" to "Search query to look up", required = listOf("query")),
             decl("check_downloads", "Checks Downloads, Images and Videos on the phone to verify whether a file was actually downloaded recently. Always call this after tapping Download/Save before claiming a download succeeded.", "sinceSeconds" to "Look back this many seconds (default 120)", "query" to "Optional filename word to match"),
-            decl("vani_timer", "Vani's own on-screen timer and stopwatch. Use it for labelled timers, stopwatch, labels and blackout mode.",
-                            "op" to "timer, stopwatch, label, blackout, blackout_off or cancel", "seconds" to "Timer length in seconds", "label" to "Optional name shown above the time", required = listOf("op")),
+            decl("vani_timer", "Vani's own on-screen timer, stopwatch, and Home-style blackout screen. Every item on blackout mode can be hidden or shown and the layout auto-adjusts.",
+                            "op" to "timer, stopwatch, label, pause, resume, restart, blackout, blackout_off, blackout_white, blackout_black, solo_timer, hide_all, show_all, show_orb, hide_orb, show_timer, hide_timer, show_notes, hide_notes, show_stats, hide_stats, show_music, hide_music, show_hud, hide_hud, show_caption, hide_caption, or cancel", "seconds" to "Timer length in seconds", "label" to "Optional name shown above the time", required = listOf("op")),
                         decl("read_screen", "Returns a fresh, settled copy of what is on screen. The screen is already attached to every tool result, so call this only when you have just done nothing else and need to re-check."),
             decl("end_session", "Ends the live session when the user says stop or goodbye."),
             decl("window_manage", "Controls split screen, floating freeform windows, swapping/shifting top & bottom apps, replacing an app in its split slot, opening an app in the bottom split, and saving/reopening split app pairs.",
@@ -794,8 +800,8 @@ When you finish a task, say so in one short sentence. If the user says stop or g
                 required = listOf("mode")),
             decl("vani_settings", "Reads or changes ANY Vani app, overlay, timer, transcription, corner, orb size, blackout, music card, or voice setting immediately. ALWAYS use this whenever the user asks to change any Vani visual, color, text, corner, orb, blackout, or behavior setting.",
                 "action" to "'list', 'get', or 'set'.",
-                "key" to "Setting key: accent, timerColor, timerLabelColor, timerSize, captionColor (transcription text color), overlayBg, overlayOpacity, overlayText (transcription text size), overlayRadius (corners: round/pixel/0-34), overlayWidth, overlayOrb (orb size: small/medium/large/bigger/smaller/44-100), overlayOutline, blackoutDim, blackoutOrb, edgeGlow, musicCard, musicOpacity, musicRadius, musicPulse, resetOverlay, resetWidgets, liveEngine, localOffline, localSpeak, voiceOutput, silenceSec, vaniFirst, autoReadScreen, askBeforeSend, autoSaveTasks, autoPinPay, confirmRisky, turboSteps, floatingButton, wakeEnabled, wakeEngine, wakeSensitivity, owwThreshold, volumeDoubleDown, volumeUpDown, externalTriggers, searchBrowser, model, liveModel.",
-                "value" to "New value: color name or #RRGGBB (e.g. 'cyan', 'white', 'red'), 'round'/'pixel', 'bigger'/'smaller', number/percent (e.g. '80', '18'), or 'true'/'false'.",
+                "key" to "Setting key: accent, timerColor, timerLabelColor, timerSize, captionColor (transcription text color), overlayBg, overlayOpacity, overlayText (transcription text size), overlayRadius (corners: round/pixel/0-34), overlayWidth, overlayOrb (orb size: small/medium/large/bigger/smaller/44-100), overlayOutline, blackoutTheme ('white' or 'black'), blackoutDim, blackoutOrb, edgeGlow, musicCard, musicOpacity, musicRadius, musicPulse, resetOverlay, resetWidgets, liveEngine, localOffline, localSpeak, voiceOutput, silenceSec, vaniFirst, autoReadScreen, askBeforeSend, autoSaveTasks, autoPinPay, confirmRisky, turboSteps, floatingButton, wakeEnabled, wakeEngine, wakeSensitivity, owwThreshold, volumeDoubleDown, volumeUpDown, externalTriggers, searchBrowser, model, liveModel.",
+                "value" to "New value: color name or #RRGGBB (e.g. 'cyan', 'white', 'red'), 'white'/'black', 'round'/'pixel', 'bigger'/'smaller', number/percent (e.g. '80', '18'), or 'true'/'false'.",
                 required = listOf("action")),            decl("task_start", "Call at the start of every new task so every step that works is remembered, even after the session ends.",
                 "goal" to "What the user wants, in a few words", "contact" to "Who the task is for, if anyone (for example the person being messaged)", required = listOf("goal")),
             decl("save_skill", "Save the task just done as an action. Call it IMMEDIATELY when the user asks to save it. Leave name empty if they have not named it yet: it is saved as a draft, then ask for a name and call rename_skill.",

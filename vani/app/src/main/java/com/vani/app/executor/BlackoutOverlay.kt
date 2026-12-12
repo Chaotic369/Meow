@@ -1,5 +1,9 @@
 package com.vani.app.executor
 
+import android.app.ActivityManager
+import android.app.AppOpsManager
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -12,8 +16,12 @@ import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.BatteryManager
+import android.os.Build
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.os.StatFs
 import android.util.Base64
 import android.view.Gravity
 import android.view.View
@@ -28,6 +36,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.util.Calendar
 import java.util.Locale
 
 /**
@@ -65,7 +74,13 @@ object BlackoutOverlay {
         private set
     @Volatile var hideHud = false
         private set
+    @Volatile var hideOrb = false
+        private set
+    @Volatile var hideCaption = false
+        private set
     @Volatile var hideNotes = false
+        private set
+    @Volatile var hideStats = false
         private set
     @Volatile var hideMusic = false
         private set
@@ -117,7 +132,7 @@ object BlackoutOverlay {
             if (!black) {
                 val clock = if (timerDone) "Done" else formatMs(displayMs)
                 val paused = timerPausedAtMs > 0L
-                val prog = if (timerDone) 0f else if (timerType == "sw") ((elapsed % 60_000L).toFloat() / 60_000f) else (1f - elapsed.toFloat() / timerLenMs.coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f)
+                val prog = if (timerDone) 1f else if (timerType == "sw") ((elapsed % 60_000L).toFloat() / 60_000f) else (elapsed.toFloat() / timerLenMs.coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f)
                 svc()?.let { s -> VaniApp.get(s).overlay.updateTimerProgress(prog) }
                 if (clock != lastPushedClock || timerLabel != lastPushedLabel || paused != lastPushedPaused || timerDone != lastPushedDone) {
                     lastPushedClock = clock; lastPushedLabel = timerLabel; lastPushedPaused = paused; lastPushedDone = timerDone
@@ -177,42 +192,42 @@ object BlackoutOverlay {
             "timer" -> {
                 val sec = seconds.toDoubleOrNull()?.toLong()?.takeIf { it > 0 }
                     ?: throw StepFailure("FAILED: say how long the timer is.")
-                hasTimer = true; active = true; preferOrb = false
+                hasTimer = true; active = true; preferOrb = false; hideTimer = false
                 timerType = "timer"; timerLenMs = sec * 1000L; timerFromMs = System.currentTimeMillis()
                 timerPausedAtMs = 0L; timerLabel = cleanLabel; timerDone = false
                 VaniApp.get(s).overlay.setOverlayFace(false)
                 if (!black) VaniApp.get(s).overlay.ensureMainOverlayForTimer { close() }
                 startTicker()
-                if (black) { pushTimerToWeb(); runWeb("setShowOrb(false)") }
+                if (black) { runWeb("setLayer('timer',true)"); pushTimerToWeb() }
                 "Timer set for ${sec}s"
             }
             "stopwatch" -> {
-                hasTimer = true; active = true; preferOrb = false
+                hasTimer = true; active = true; preferOrb = false; hideTimer = false
                 timerType = "sw"; timerLenMs = 0L; timerFromMs = System.currentTimeMillis()
                 timerPausedAtMs = 0L; timerLabel = cleanLabel; timerDone = false
                 VaniApp.get(s).overlay.setOverlayFace(false)
                 if (!black) VaniApp.get(s).overlay.ensureMainOverlayForTimer { close() }
                 startTicker()
-                if (black) { pushTimerToWeb(); runWeb("setShowOrb(false)") }
+                if (black) { runWeb("setLayer('timer',true)"); pushTimerToWeb() }
                 "Stopwatch started"
             }
             "show_orb", "orb" -> {
-                preferOrb = true; soloTimer = false
+                preferOrb = true; hideOrb = false; soloTimer = false
                 VaniApp.get(s).overlay.setOverlayFace(true)
-                if (black) runWeb("setSolo(false);setShowOrb(true)")
+                if (black) runWeb("setSolo(false);setLayer('orb',true)")
                 "Showing orb"
             }
             "hide_orb", "remove_orb" -> {
-                preferOrb = false
+                preferOrb = false; hideOrb = true
                 VaniApp.get(s).overlay.setOverlayFace(false)
-                if (black) runWeb("setShowOrb(false)")
+                if (black) runWeb("setLayer('orb',false)")
                 "Removed orb"
             }
             "show_timer", "timer_view" -> {
                 preferOrb = false; hideTimer = false
                 VaniApp.get(s).overlay.setOverlayFace(false)
                 if (hasTimer && !black) VaniApp.get(s).overlay.ensureMainOverlayForTimer { close() }
-                if (black) runWeb("setLayer('timer',true);setShowOrb(false)")
+                if (black) runWeb("setLayer('timer',true)")
                 if (hasTimer) "Showing timer" else "No active timer"
             }
             "hide_timer", "remove_timer" -> {
@@ -224,11 +239,18 @@ object BlackoutOverlay {
                 if (!hasTimer) throw StepFailure("FAILED: no active timer to solo.")
                 soloTimer = true; preferOrb = false; hideTimer = false
                 active = true
-                runOnMain { if (!black) setBlack(true) else runWeb("setLayer('timer',true);setShowOrb(false);setSolo(true)") }
+                runOnMain { if (!black) setBlack(true) else runWeb("setLayer('timer',true);setSolo(true)") }
                 "Timer solo mode on"
             }
+            "hide_all", "blank", "clear_screen" -> {
+                soloTimer = false; hideHud = true; hideOrb = true; hideCaption = true
+                hideNotes = true; hideStats = true; hideMusic = true; hideTimer = true
+                if (black) runWeb("setLayer('none',false)")
+                "Hidden everything on blackout screen"
+            }
             "show_all", "unsolo" -> {
-                soloTimer = false; hideHud = false; hideNotes = false; hideMusic = false; hideTimer = false
+                soloTimer = false; hideHud = false; hideOrb = false; hideCaption = false
+                hideNotes = false; hideStats = false; hideMusic = false; hideTimer = false
                 if (black) runWeb("setLayer('all',true)")
                 "Showing everything on blackout screen"
             }
@@ -241,6 +263,26 @@ object BlackoutOverlay {
                 hideNotes = false; soloTimer = false
                 if (black) runWeb("setSolo(false);setLayer('notes',true)")
                 "Showing notes"
+            }
+            "hide_stats", "remove_stats" -> {
+                hideStats = true
+                if (black) runWeb("setLayer('stats',false)")
+                "Removed device stats from blackout"
+            }
+            "show_stats" -> {
+                hideStats = false; soloTimer = false
+                if (black) runWeb("setSolo(false);setLayer('stats',true)")
+                "Showing device stats"
+            }
+            "hide_caption", "remove_caption" -> {
+                hideCaption = true
+                if (black) runWeb("setLayer('caption',false)")
+                "Removed captions from blackout"
+            }
+            "show_caption" -> {
+                hideCaption = false; soloTimer = false
+                if (black) runWeb("setSolo(false);setLayer('caption',true)")
+                "Showing captions"
             }
             "hide_music", "remove_music" -> {
                 hideMusic = true
@@ -255,12 +297,32 @@ object BlackoutOverlay {
             "hide_hud", "remove_hud", "hide_clock", "remove_clock" -> {
                 hideHud = true
                 if (black) runWeb("setLayer('hud',false)")
-                "Removed clock and status from blackout"
+                "Removed clock from blackout"
             }
             "show_hud", "show_clock" -> {
                 hideHud = false; soloTimer = false
                 if (black) runWeb("setSolo(false);setLayer('hud',true)")
-                "Showing clock and status"
+                "Showing clock"
+            }
+            "blackout_white", "white_mode" -> {
+                scope.launch {
+                    val repo = VaniApp.get(s).settings
+                    val cur = runCatching { JSONObject(repo.prefsNow().widgets.ifBlank { "{}" }) }.getOrDefault(JSONObject())
+                    cur.put("bdark", false)
+                    repo.setWidgets(cur.toString())
+                }
+                if (black) runWeb("setTheme(false)")
+                "Blackout mode set to white"
+            }
+            "blackout_black", "dark_mode" -> {
+                scope.launch {
+                    val repo = VaniApp.get(s).settings
+                    val cur = runCatching { JSONObject(repo.prefsNow().widgets.ifBlank { "{}" }) }.getOrDefault(JSONObject())
+                    cur.put("bdark", true)
+                    repo.setWidgets(cur.toString())
+                }
+                if (black) runWeb("setTheme(true)")
+                "Blackout mode set to black"
             }
             "pause" -> {
                 if (!hasTimer) throw StepFailure("FAILED: no Vani timer is running.")
@@ -471,8 +533,11 @@ object BlackoutOverlay {
     }
 
     private fun initialDimColor(s: Context): Int {
-        val dim = runCatching { JSONObject(VaniApp.get(s).latestPrefs.widgets).optInt("dim", 100) }.getOrDefault(100).coerceIn(40, 100)
-        return Color.argb(dim * 255 / 100, 0, 0, 0)
+        val o = runCatching { JSONObject(VaniApp.get(s).latestPrefs.widgets) }.getOrNull()
+        val dim = (o?.optInt("dim", 100) ?: 100).coerceIn(40, 100)
+        val dark = o?.optBoolean("bdark", false) ?: false
+        val a = dim * 255 / 100
+        return if (dark) Color.argb(a, 0, 0, 0) else Color.argb(a, 0xF5, 0xF6, 0xF8)
     }
 
     private fun readBatteryJson(c: Context): String {
@@ -487,6 +552,89 @@ object BlackoutOverlay {
         val status = intent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
         val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
         return JSONObject().put("pct", pct).put("charging", charging).toString()
+    }
+
+    private fun screenTimeTodayMs(c: Context): Long {
+        val appOps = c.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager ?: return -1L
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), c.packageName)
+        } else {
+            @Suppress("DEPRECATION")
+            appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), c.packageName)
+        }
+        if (mode != AppOpsManager.MODE_ALLOWED) return -1L
+        val usm = c.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return -1L
+        val start = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val now = System.currentTimeMillis()
+        var total = 0L
+        runCatching {
+            val events = usm.queryEvents(start, now)
+            val ev = UsageEvents.Event()
+            var curPkg: String? = null
+            var curStart = -1L
+            while (events.hasNextEvent()) {
+                events.getNextEvent(ev)
+                when (ev.eventType) {
+                    1 -> {
+                        if (curStart > 0L) total += (ev.timeStamp - curStart).coerceIn(0L, 4 * 3_600_000L)
+                        curPkg = ev.packageName
+                        curStart = ev.timeStamp
+                    }
+                    2, 23 -> {
+                        if (curStart > 0L && ev.packageName == curPkg) {
+                            total += (ev.timeStamp - curStart).coerceIn(0L, 4 * 3_600_000L)
+                            curStart = -1L; curPkg = null
+                        }
+                    }
+                    16, 17 -> {
+                        if (curStart > 0L) {
+                            total += (ev.timeStamp - curStart).coerceIn(0L, 4 * 3_600_000L)
+                            curStart = -1L; curPkg = null
+                        }
+                    }
+                }
+            }
+            val interactive = (c.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive == true
+            if (curStart > 0L && interactive) total += (now - curStart).coerceIn(0L, 4 * 3_600_000L)
+        }
+        return total
+    }
+
+    private fun readDeviceStatsJson(c: Context): String {
+        val bm = c.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+        val bi = runCatching { c.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }.getOrNull()
+        val batPct = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
+            ?: run {
+                val lv = bi?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+                val sc = bi?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+                if (lv >= 0 && sc > 0) (lv * 100) / sc else -1
+            }
+        val batStatus = bi?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val batCharging = batStatus == BatteryManager.BATTERY_STATUS_CHARGING || batStatus == BatteryManager.BATTERY_STATUS_FULL
+        val batTempC = (bi?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10.0
+
+        val am = c.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val mi = ActivityManager.MemoryInfo()
+        am?.getMemoryInfo(mi)
+        val ramTotal = mi.totalMem
+        val ramUsed = (ramTotal - mi.availMem).coerceAtLeast(0L)
+
+        val st = runCatching { StatFs(Environment.getDataDirectory().path) }.getOrNull()
+        val storTotal = st?.totalBytes ?: 0L
+        val storUsed = (storTotal - (st?.availableBytes ?: 0L)).coerceAtLeast(0L)
+
+        return JSONObject()
+            .put("batPct", batPct)
+            .put("batCharging", batCharging)
+            .put("batTempC", batTempC)
+            .put("ramUsed", ramUsed)
+            .put("ramTotal", ramTotal)
+            .put("storUsed", storUsed)
+            .put("storTotal", storTotal)
+            .put("screenTimeMs", screenTimeTodayMs(c))
+            .toString()
     }
 
     private fun buildSyncScript(s: Context): String {
@@ -504,13 +652,15 @@ object BlackoutOverlay {
         } else {
             sb.append("clearTimer();")
         }
-        sb.append("setShowOrb(").append(preferOrb).append(");")
         sb.append("setLayer('hud',").append(!hideHud).append(");")
+        sb.append("setLayer('orb',").append(!hideOrb).append(");")
+        sb.append("setLayer('caption',").append(!hideCaption).append(");")
         sb.append("setLayer('notes',").append(!hideNotes).append(");")
+        sb.append("setLayer('stats',").append(!hideStats).append(");")
         sb.append("setLayer('music',").append(!hideMusic).append(");")
         sb.append("setLayer('timer',").append(!hideTimer).append(");")
         sb.append("setSolo(").append(soloTimer).append(");")
-        sb.append("syncBattery(").append(JSONObject.quote(readBatteryJson(s))).append(");")
+        sb.append("syncStats(").append(JSONObject.quote(readDeviceStatsJson(s))).append(");")
         sb.append("syncTodos(").append(JSONObject.quote(com.vani.app.assistant.TodoStore.todayJson(s))).append(");")
         sb.append("black(true,").append(cx).append(',').append(cy).append(");")
         sb.append("orbMode(").append(lastMode).append(");")
@@ -639,6 +789,7 @@ object BlackoutOverlay {
         }
 
         @JavascriptInterface fun battery(): String = readBatteryJson(c)
+        @JavascriptInterface fun deviceStats(): String = readDeviceStatsJson(c)
         @JavascriptInterface fun todos(): String = com.vani.app.assistant.TodoStore.todayJson(c)
         @JavascriptInterface fun toggleTodo(id: String): String {
             com.vani.app.assistant.TodoStore.toggleById(c, id)

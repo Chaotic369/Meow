@@ -10,17 +10,24 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.os.StatFs
 import android.provider.Settings
 import java.util.Calendar
 import android.util.Base64
+import android.view.View
 import android.webkit.JavascriptInterface
 import androidx.core.graphics.drawable.toBitmap
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.vani.app.BuildConfig
 import com.vani.app.VaniApp
@@ -50,12 +57,81 @@ import java.io.File
 class WebBridge(private val a: MainActivity) {
     private val app = VaniApp.get(a)
     private var recJob: Job? = null
+    @Volatile private var cachedTopInsetPx: Int = -1
+    @Volatile private var statusBarHex: String = "#f5f6f8"
+    private var insetWatcherInstalled = false
+
+    init {
+        Handler(Looper.getMainLooper()).post {
+            runCatching { installInsetWatcher() }
+        }
+    }
+
+    private fun installInsetWatcher() {
+        if (insetWatcherInstalled) return
+        val web = a.web
+        insetWatcherInstalled = true
+        applyStatusBarLook(statusBarHex)
+        updateInsetsAndPush(force = false)
+        web.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            updateInsetsAndPush(force = false)
+        }
+        web.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                updateInsetsAndPush(force = false)
+            }
+            override fun onViewDetachedFromWindow(v: View) {}
+        })
+        web.post { updateInsetsAndPush(force = false) }
+        web.postDelayed({ updateInsetsAndPush(force = false) }, 250L)
+    }
+
+    private fun measureTopInsetPx(): Int {
+        val web = runCatching { a.web }.getOrNull() ?: return -1
+        val rootInsets = ViewCompat.getRootWindowInsets(web) ?: return -1
+        if (web.height == 0) return -1
+        val topInset = rootInsets.getInsets(
+            WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
+        ).top
+        val loc = IntArray(2)
+        web.getLocationInWindow(loc)
+        val alreadyOffset = loc[1] + web.paddingTop
+        return (topInset - alreadyOffset).coerceAtLeast(0)
+    }
+
+    private fun updateInsetsAndPush(force: Boolean) {
+        val px = measureTopInsetPx()
+        if (px < 0) return
+        val changed = px != cachedTopInsetPx
+        cachedTopInsetPx = px
+        if (changed || force) {
+            emit("insets", buildJsonObject { put("topPx", px) })
+        }
+    }
+
+    private fun applyStatusBarLook(hex: String) {
+        val w = a.window ?: return
+        runCatching {
+            val color = Color.parseColor(hex)
+            if (Build.VERSION.SDK_INT < 35) {
+                @Suppress("DEPRECATION")
+                w.statusBarColor = color
+            }
+            val lum = (Color.red(color) * 299 + Color.green(color) * 587 + Color.blue(color) * 114) / 1000
+            WindowCompat.getInsetsController(w, w.decorView).isAppearanceLightStatusBars = lum > 150
+        }
+    }
 
     @JavascriptInterface fun isDark(): Boolean = a.isDark
     @JavascriptInterface fun powerSave(): Boolean = (a.getSystemService(Context.POWER_SERVICE) as PowerManager).isPowerSaveMode
     @JavascriptInterface fun uiSource(): String = if (a.customUi.exists()) a.customUi.absolutePath else "bundled (assets/ui/index.html)"
     @JavascriptInterface fun customUiPath(): String = a.customUi.absolutePath
         @JavascriptInterface fun uiPoll(): String = com.vani.app.assistant.AppVoice.takeUi()
+    @JavascriptInterface fun topInsetPx(): Int = cachedTopInsetPx
+    @JavascriptInterface fun setStatusBarBg(hex: String) {
+        statusBarHex = hex
+        a.runOnUiThread { applyStatusBarLook(hex) }
+    }
 
     @JavascriptInterface fun call(id: Int, method: String, args: String) {
         a.runOnUiThread {
@@ -360,9 +436,14 @@ class WebBridge(private val a: MainActivity) {
 
     // ---------- methods ----------
     private suspend fun handle(m: String, q: JsonObject): JsonElement = when (m) {
-        "boot" -> buildJsonObject {
-            put("dark", a.isDark); put("flavorAll", BuildConfig.ALL_PACKAGES); put("version", BuildConfig.VERSION_NAME)
-            put("prefs", prefsJson(app.settings.prefs.first())); put("data", dataJson()); put("perms", permsJson())
+        "boot" -> {
+            installInsetWatcher()
+            val topPx = measureTopInsetPx().let { if (it >= 0) { cachedTopInsetPx = it; it } else cachedTopInsetPx }
+            buildJsonObject {
+                put("dark", a.isDark); put("flavorAll", BuildConfig.ALL_PACKAGES); put("version", BuildConfig.VERSION_NAME)
+                put("topInsetPx", topPx)
+                put("prefs", prefsJson(app.settings.prefs.first())); put("data", dataJson()); put("perms", permsJson())
+            }
         }
         "data" -> dataJson()
         "deviceStats" -> deviceStatsJson()
