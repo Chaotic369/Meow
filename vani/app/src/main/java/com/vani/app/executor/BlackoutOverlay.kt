@@ -554,7 +554,14 @@ object BlackoutOverlay {
         return JSONObject().put("pct", pct).put("charging", charging).toString()
     }
 
+    @Volatile private var cachedBlkScreenMs: Long = -1L
+    @Volatile private var cachedBlkScreenAt: Long = 0L
+    @Volatile private var cachedBlkStats: String = ""
+    @Volatile private var cachedBlkStatsAt: Long = 0L
+
     private fun screenTimeTodayMs(c: Context): Long {
+        val nowCheck = System.currentTimeMillis()
+        if (cachedBlkScreenAt > 0L && nowCheck - cachedBlkScreenAt < 30_000L) return cachedBlkScreenMs
         val appOps = c.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager ?: return -1L
         val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), c.packageName)
@@ -562,7 +569,10 @@ object BlackoutOverlay {
             @Suppress("DEPRECATION")
             appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), c.packageName)
         }
-        if (mode != AppOpsManager.MODE_ALLOWED) return -1L
+        if (mode != AppOpsManager.MODE_ALLOWED) {
+            cachedBlkScreenMs = -1L; cachedBlkScreenAt = nowCheck
+            return -1L
+        }
         val usm = c.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return -1L
         val start = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
@@ -599,10 +609,13 @@ object BlackoutOverlay {
             val interactive = (c.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive == true
             if (curStart > 0L && interactive) total += (now - curStart).coerceIn(0L, 4 * 3_600_000L)
         }
+        cachedBlkScreenMs = total; cachedBlkScreenAt = now
         return total
     }
 
     private fun readDeviceStatsJson(c: Context): String {
+        val now = System.currentTimeMillis()
+        if (cachedBlkStats.isNotEmpty() && now - cachedBlkStatsAt < 8_000L) return cachedBlkStats
         val bm = c.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
         val bi = runCatching { c.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }.getOrNull()
         val batPct = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
@@ -634,7 +647,7 @@ object BlackoutOverlay {
             .put("storUsed", storUsed)
             .put("storTotal", storTotal)
             .put("screenTimeMs", screenTimeTodayMs(c))
-            .toString()
+            .toString().also { cachedBlkStats = it; cachedBlkStatsAt = now }
     }
 
     private fun buildSyncScript(s: Context): String {
@@ -757,14 +770,20 @@ object BlackoutOverlay {
             var pos = ps?.position ?: 0L
             if (playing && ps != null) pos += ((android.os.SystemClock.elapsedRealtime() - ps.lastPositionUpdateTime) * ps.playbackSpeed).toLong()
             val key = "$title|$artist"
-            if (key != artKey || art.isEmpty()) {
+            if (key != artKey) {
                 artKey = key
                 art = runCatching {
                     val b = md.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-                        ?: md.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+                        ?: md.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON) ?: return@runCatching ""
+                    val side = minOf(b.width, b.height).coerceAtLeast(1)
+                    val sq = if (b.width != b.height) Bitmap.createBitmap(b, (b.width - side) / 2, (b.height - side) / 2, side, side) else b
+                    val target = minOf(side, 288)
+                    val sb = if (side > target) Bitmap.createScaledBitmap(sq, target, target, true) else sq
                     val o = java.io.ByteArrayOutputStream()
-                    val sb = Bitmap.createScaledBitmap(b!!, 144, 144, true)
-                    try { sb.compress(Bitmap.CompressFormat.JPEG, 75, o) } finally { if (sb !== b) sb.recycle() }
+                    try { sb.compress(Bitmap.CompressFormat.JPEG, 88, o) } finally {
+                        if (sb !== sq && sb !== b) sb.recycle()
+                        if (sq !== b) sq.recycle()
+                    }
                     "data:image/jpeg;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP)
                 }.getOrDefault("")
             }

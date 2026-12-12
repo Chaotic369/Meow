@@ -58,6 +58,7 @@ class WebBridge(private val a: MainActivity) {
     private val app = VaniApp.get(a)
     private var recJob: Job? = null
     @Volatile private var cachedTopInsetPx: Int = -1
+    @Volatile private var cachedBottomInsetPx: Int = -1
     @Volatile private var statusBarHex: String = "#f5f6f8"
     private var insetWatcherInstalled = false
 
@@ -86,26 +87,73 @@ class WebBridge(private val a: MainActivity) {
         web.postDelayed({ updateInsetsAndPush(force = false) }, 250L)
     }
 
+    private fun statusBarFallbackPx(): Int {
+        val id = a.resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id > 0) a.resources.getDimensionPixelSize(id) else 0
+    }
+
+    private fun navBarFallbackPx(): Int {
+        val id = a.resources.getIdentifier("navigation_bar_height", "dimen", "android")
+        return if (id > 0) a.resources.getDimensionPixelSize(id) else 0
+    }
+
     private fun measureTopInsetPx(): Int {
         val web = runCatching { a.web }.getOrNull() ?: return -1
-        val rootInsets = ViewCompat.getRootWindowInsets(web) ?: return -1
         if (web.height == 0) return -1
-        val topInset = rootInsets.getInsets(
+        val rootInsets = ViewCompat.getRootWindowInsets(web)
+        val visTop = rootInsets?.getInsets(
             WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
-        ).top
+        )?.top ?: 0
+        val ignTop = rootInsets?.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+        val cutTop = rootInsets?.displayCutout?.safeInsetTop ?: 0
+        val metricsTop = if (Build.VERSION.SDK_INT >= 30) {
+            runCatching {
+                val wi = a.windowManager.currentWindowMetrics.windowInsets
+                maxOf(
+                    wi.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.statusBars()).top,
+                    wi.displayCutout?.safeInsetTop ?: 0
+                )
+            }.getOrDefault(0)
+        } else 0
         val loc = IntArray(2)
         web.getLocationInWindow(loc)
         val alreadyOffset = loc[1] + web.paddingTop
-        return (topInset - alreadyOffset).coerceAtLeast(0)
+        val rawTop = maxOf(visTop, ignTop, cutTop, metricsTop).let { if (it > 0) it else statusBarFallbackPx() }
+        return (rawTop - alreadyOffset).coerceAtLeast(0)
+    }
+
+    private fun measureBottomInsetPx(): Int {
+        val web = runCatching { a.web }.getOrNull() ?: return -1
+        if (web.height == 0) return -1
+        val rootInsets = ViewCompat.getRootWindowInsets(web)
+        val visBot = rootInsets?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+        val ignBot = rootInsets?.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+        val metricsBot = if (Build.VERSION.SDK_INT >= 30) {
+            runCatching {
+                a.windowManager.currentWindowMetrics.windowInsets
+                    .getInsetsIgnoringVisibility(android.view.WindowInsets.Type.navigationBars()).bottom
+            }.getOrDefault(0)
+        } else 0
+        val loc = IntArray(2)
+        web.getLocationInWindow(loc)
+        val decorH = a.window?.decorView?.height ?: 0
+        val alreadyBottom = (if (decorH > 0) (decorH - (loc[1] + web.height)).coerceAtLeast(0) else 0) + web.paddingBottom
+        val rawBot = maxOf(visBot, ignBot, metricsBot).let { if (it > 0) it else navBarFallbackPx() }
+        return (rawBot - alreadyBottom).coerceAtLeast(0)
     }
 
     private fun updateInsetsAndPush(force: Boolean) {
-        val px = measureTopInsetPx()
-        if (px < 0) return
-        val changed = px != cachedTopInsetPx
-        cachedTopInsetPx = px
+        val topPx = measureTopInsetPx()
+        val botPx = measureBottomInsetPx()
+        if (topPx < 0 && botPx < 0) return
+        val changed = (topPx >= 0 && topPx != cachedTopInsetPx) || (botPx >= 0 && botPx != cachedBottomInsetPx)
+        if (topPx >= 0) cachedTopInsetPx = topPx
+        if (botPx >= 0) cachedBottomInsetPx = botPx
         if (changed || force) {
-            emit("insets", buildJsonObject { put("topPx", px) })
+            emit("insets", buildJsonObject {
+                if (cachedTopInsetPx >= 0) put("topPx", cachedTopInsetPx)
+                if (cachedBottomInsetPx >= 0) put("bottomPx", cachedBottomInsetPx)
+            })
         }
     }
 
@@ -128,6 +176,7 @@ class WebBridge(private val a: MainActivity) {
     @JavascriptInterface fun customUiPath(): String = a.customUi.absolutePath
         @JavascriptInterface fun uiPoll(): String = com.vani.app.assistant.AppVoice.takeUi()
     @JavascriptInterface fun topInsetPx(): Int = cachedTopInsetPx
+    @JavascriptInterface fun bottomInsetPx(): Int = cachedBottomInsetPx
     @JavascriptInterface fun setStatusBarBg(hex: String) {
         statusBarHex = hex
         a.runOnUiThread { applyStatusBarLook(hex) }
@@ -177,7 +226,12 @@ class WebBridge(private val a: MainActivity) {
             putJsonArray("models") { com.vani.app.assistant.LocalModel.profiles(app).forEach { m -> addJsonObject { put("id", m.id); put("name", m.name); put("kind", m.kind); put("streaming", m.streaming) } } }
         }
 
+    @Volatile private var cachedScreenMs: Long = -1L
+    @Volatile private var cachedScreenAt: Long = 0L
+
     private fun screenTimeTodayMs(): Long {
+        val nowCheck = System.currentTimeMillis()
+        if (cachedScreenAt > 0L && nowCheck - cachedScreenAt < 15_000L) return cachedScreenMs
         val appOps = a.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager ?: return -1L
         val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), a.packageName)
@@ -185,7 +239,10 @@ class WebBridge(private val a: MainActivity) {
             @Suppress("DEPRECATION")
             appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), a.packageName)
         }
-        if (mode != AppOpsManager.MODE_ALLOWED) return -1L
+        if (mode != AppOpsManager.MODE_ALLOWED) {
+            cachedScreenMs = -1L; cachedScreenAt = nowCheck
+            return -1L
+        }
         val usm = a.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return -1L
         val start = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
@@ -222,6 +279,7 @@ class WebBridge(private val a: MainActivity) {
             val interactive = (a.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive == true
             if (curStart > 0L && interactive) total += (now - curStart).coerceIn(0L, 4 * 3_600_000L)
         }
+        cachedScreenMs = total; cachedScreenAt = now
         return total
     }
 
@@ -360,7 +418,7 @@ class WebBridge(private val a: MainActivity) {
             ?: md?.getString(android.media.MediaMetadata.METADATA_KEY_AUTHOR)?.takeIf { it.isNotBlank() }
             ?: if (rawTitle.isBlank()) "" else mediaAppLabel(c.packageName ?: "")
         val key = "${c.packageName}|$title|$artist"
-        val fresh = force || key != mediaKey || mediaArt.isEmpty()
+        val fresh = force || key != mediaKey
         if (fresh) {
             mediaKey = key
             var bmp: Bitmap? = md?.getBitmap(android.media.MediaMetadata.METADATA_KEY_ART)
@@ -375,8 +433,15 @@ class WebBridge(private val a: MainActivity) {
                 }
             }
             mediaArt = if (bmp != null) runCatching {
-                val sm = Bitmap.createScaledBitmap(bmp, 160, 160, true)
-                val bo = ByteArrayOutputStream(); sm.compress(Bitmap.CompressFormat.JPEG, 80, bo)
+                val side = minOf(bmp.width, bmp.height).coerceAtLeast(1)
+                val sq = if (bmp.width != bmp.height) Bitmap.createBitmap(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side) else bmp
+                val target = minOf(side, 288)
+                val sm = if (side > target) Bitmap.createScaledBitmap(sq, target, target, true) else sq
+                val bo = ByteArrayOutputStream()
+                try { sm.compress(Bitmap.CompressFormat.JPEG, 88, bo) } finally {
+                    if (sm !== sq && sm !== bmp) sm.recycle()
+                    if (sq !== bmp) sq.recycle()
+                }
                 "data:image/jpeg;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP)
             }.getOrDefault("") else ""
         }
@@ -439,22 +504,28 @@ class WebBridge(private val a: MainActivity) {
         "boot" -> {
             installInsetWatcher()
             val topPx = measureTopInsetPx().let { if (it >= 0) { cachedTopInsetPx = it; it } else cachedTopInsetPx }
+            val botPx = measureBottomInsetPx().let { if (it >= 0) { cachedBottomInsetPx = it; it } else cachedBottomInsetPx }
+            val prefs = app.settings.prefs.first()
+            val (prefsJ, dataJ, permsJ) = withContext(Dispatchers.Default) {
+                Triple(prefsJson(prefs), dataJson(), permsJson())
+            }
             buildJsonObject {
                 put("dark", a.isDark); put("flavorAll", BuildConfig.ALL_PACKAGES); put("version", BuildConfig.VERSION_NAME)
                 put("topInsetPx", topPx)
-                put("prefs", prefsJson(app.settings.prefs.first())); put("data", dataJson()); put("perms", permsJson())
+                put("bottomInsetPx", botPx)
+                put("prefs", prefsJ); put("data", dataJ); put("perms", permsJ)
             }
         }
-        "data" -> dataJson()
-        "deviceStats" -> deviceStatsJson()
+        "data" -> withContext(Dispatchers.Default) { dataJson() }
+        "deviceStats" -> withContext(Dispatchers.Default) { deviceStatsJson() }
         "openUsageSettings" -> { a.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); JsonNull }
-        "todosGet" -> Json.parseToJsonElement(com.vani.app.assistant.TodoStore.jsonString(app))
-        "todosSave" -> Json.parseToJsonElement(com.vani.app.assistant.TodoStore.saveFromUi(app, q["data"]?.toString() ?: "{}"))
-        "todosToggle" -> Json.parseToJsonElement(com.vani.app.assistant.TodoStore.toggleById(app, q.str("id")))
-        "instantGet" -> { val (ap, ac, _) = app.repo.snapshot(); com.vani.app.assistant.InstantControls.json(app, ap, ac) }
-        "instantSet" -> { com.vani.app.assistant.InstantControls.save(app, q); val (ap, ac, _) = app.repo.snapshot(); com.vani.app.assistant.InstantControls.json(app, ap, ac) }
-        "prefs" -> prefsJson(app.settings.prefs.first())
-        "perms" -> permsJson()
+        "todosGet" -> withContext(Dispatchers.Default) { Json.parseToJsonElement(com.vani.app.assistant.TodoStore.jsonString(app)) }
+        "todosSave" -> withContext(Dispatchers.Default) { Json.parseToJsonElement(com.vani.app.assistant.TodoStore.saveFromUi(app, q["data"]?.toString() ?: "{}")) }
+        "todosToggle" -> withContext(Dispatchers.Default) { Json.parseToJsonElement(com.vani.app.assistant.TodoStore.toggleById(app, q.str("id"))) }
+        "instantGet" -> withContext(Dispatchers.Default) { val (ap, ac, _) = app.repo.snapshot(); com.vani.app.assistant.InstantControls.json(app, ap, ac) }
+        "instantSet" -> withContext(Dispatchers.Default) { com.vani.app.assistant.InstantControls.save(app, q); val (ap, ac, _) = app.repo.snapshot(); com.vani.app.assistant.InstantControls.json(app, ap, ac) }
+        "prefs" -> { val p = app.settings.prefs.first(); withContext(Dispatchers.Default) { prefsJson(p) } }
+        "perms" -> withContext(Dispatchers.Default) { permsJson() }
         "requestPerm" -> { requestPerm(q.str("id")); JsonNull }
         "openPatch" -> { a.startActivity(Intent(a, com.vani.app.selfpatch.DevPatchActivity::class.java)); JsonNull }
         "shortcuts" -> withContext(Dispatchers.Default) { com.vani.app.assistant.AppShortcuts.list(app, q.str("p")) }
@@ -463,7 +534,7 @@ class WebBridge(private val a: MainActivity) {
                 .putExtra("pkg", q.str("p")).putExtra("cls", q.str("cls")).putExtra("uri", q.str("uri")).putExtra("label", q.str("label")))
             JsonNull
         }
-        "media" -> mediaJson(q.bool("fresh"))
+        "media" -> withContext(Dispatchers.Default) { mediaJson(q.bool("fresh")) }
         "mediaCtl" -> { mediaCtl(q.str("c"), q["ms"]?.jsonPrimitive?.longOrNull ?: 0L); JsonNull }
         "mediaDuck" -> { mediaDuck(q.bool("on")); JsonNull }
         "mediaVol" -> { val am = a.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager; val mx = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC); am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, ((q["v"]?.jsonPrimitive?.float ?: 0f) * mx + 0.5f).toInt().coerceIn(0, mx), 0); JsonNull }

@@ -380,35 +380,44 @@ class OverlayManager(private val ctx: Context) {
             private val p = Paint(Paint.ANTI_ALIAS_FLAG)
             private val baseP = Paint(Paint.ANTI_ALIAS_FLAG)
             private val arcRect = android.graphics.RectF()
+            private val cGreen = Color.parseColor("#22C55E")
+            private val cYellow = Color.parseColor("#EAB308")
+            private val cRed = Color.parseColor("#EF4444")
+            private var lastKey = ""
             var progress: Float = 0f
-                set(v) { field = v.coerceIn(0f, 1f); invalidateSelf() }
+                set(v) {
+                    val cl = v.coerceIn(0f, 1f)
+                    if (kotlin.math.abs(cl - field) >= 0.002f) { field = cl; invalidateSelf() }
+                }
             var onLight: Boolean = true
             override fun draw(c: Canvas) {
                 val b = bounds; if (b.isEmpty) return
                 val cx = b.exactCenterX(); val cy = b.exactCenterY()
                 val r = minOf(b.width(), b.height()) * 0.56f
-                val green = Color.parseColor("#22C55E")
-                val yellow = Color.parseColor("#EAB308")
-                val red = Color.parseColor("#EF4444")
-                val tint = if (progress <= 0.5f) {
-                    ColorUtils.blendARGB(green, yellow, (progress * 2f).coerceIn(0f, 1f))
-                } else {
-                    ColorUtils.blendARGB(yellow, red, ((progress - 0.5f) * 2f).coerceIn(0f, 1f))
+                val step = (progress * 200f).toInt()
+                val key = "$step|$onLight|${b.width()}x${b.height()}"
+                if (key != lastKey) {
+                    lastKey = key
+                    val tint = if (progress <= 0.5f) {
+                        ColorUtils.blendARGB(cGreen, cYellow, (progress * 2f).coerceIn(0f, 1f))
+                    } else {
+                        ColorUtils.blendARGB(cYellow, cRed, ((progress - 0.5f) * 2f).coerceIn(0f, 1f))
+                    }
+                    baseP.shader = android.graphics.RadialGradient(
+                        cx, cy, r.coerceAtLeast(1f),
+                        intArrayOf(ColorUtils.setAlphaComponent(tint, if (onLight) 0x28 else 0x22), 0),
+                        floatArrayOf(0f, 1f),
+                        Shader.TileMode.CLAMP
+                    )
+                    p.shader = android.graphics.RadialGradient(
+                        cx, cy, r.coerceAtLeast(1f),
+                        intArrayOf(ColorUtils.setAlphaComponent(tint, if (onLight) 0x62 else 0x52), ColorUtils.setAlphaComponent(tint, if (onLight) 0x2C else 0x24), 0),
+                        floatArrayOf(0f, 0.62f, 1f),
+                        Shader.TileMode.CLAMP
+                    )
+                    arcRect.set(cx - r, cy - r, cx + r, cy + r)
                 }
-                baseP.shader = android.graphics.RadialGradient(
-                    cx, cy, r.coerceAtLeast(1f),
-                    intArrayOf(ColorUtils.setAlphaComponent(tint, if (onLight) 0x28 else 0x22), 0),
-                    floatArrayOf(0f, 1f),
-                    Shader.TileMode.CLAMP
-                )
                 c.drawCircle(cx, cy, r, baseP)
-                p.shader = android.graphics.RadialGradient(
-                    cx, cy, r.coerceAtLeast(1f),
-                    intArrayOf(ColorUtils.setAlphaComponent(tint, if (onLight) 0x62 else 0x52), ColorUtils.setAlphaComponent(tint, if (onLight) 0x2C else 0x24), 0),
-                    floatArrayOf(0f, 0.62f, 1f),
-                    Shader.TileMode.CLAMP
-                )
-                arcRect.set(cx - r, cy - r, cx + r, cy + r)
                 val sweep = (progress * 360f).coerceIn(0f, 360f)
                 if (sweep > 1f) c.drawArc(arcRect, -90f, sweep, true, p)
             }

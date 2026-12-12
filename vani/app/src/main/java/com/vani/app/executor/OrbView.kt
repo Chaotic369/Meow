@@ -49,7 +49,9 @@ class OrbView(ctx: Context) : View(ctx) {
     fun push(l: Float) { if (l > level) level = l.coerceIn(0f, 1f) }
 
     private val still = false
+    private val darkInk = Color.parseColor("#111827")
     private val dot = Paint().apply { style = Paint.Style.FILL; isAntiAlias = false }
+    private val idleTick = Runnable { if (isAttachedToWindow && visibility == VISIBLE) invalidate() }
 
     private data class Dot(val ri: Int, val a: Float, val r0: Float, val sz: Float, val al: Float, val sp: Float)
     private val dots = ArrayList<Dot>().apply {
@@ -89,8 +91,9 @@ class OrbView(ctx: Context) : View(ctx) {
         val wI = (1f - wL - wS - wW).coerceAtLeast(0f)
         val act = (wL + wS + wW).coerceIn(0f, 1f)
 
-        val baseInk = if (onLight) Color.parseColor("#111827") else Color.WHITE
-        val activeInk = if (onLight && ColorUtils.calculateLuminance(accent) > 0.72) baseInk else accent
+        val baseInk = if (onLight) darkInk else Color.WHITE
+        val acLum = (Color.red(accent) * 299 + Color.green(accent) * 587 + Color.blue(accent) * 114) / 1000
+        val activeInk = if ((onLight && acLum > 150) || (!onLight && acLum < 85)) baseInk else accent
         val ink = ColorUtils.blendARGB(baseInk, activeInk, act * 0.85f)
 
         val s = size / 100f
@@ -136,6 +139,18 @@ class OrbView(ctx: Context) : View(ctx) {
         }
 
         c.restore()
-        if (!still && isAttachedToWindow && visibility == VISIBLE) postInvalidateOnAnimation()
+        if (!still && isAttachedToWindow && visibility == VISIBLE) {
+            removeCallbacks(idleTick)
+            if (mode == 0 && level < 0.01f && wL < 0.02f && wS < 0.02f && wW < 0.02f) {
+                postDelayed(idleTick, 33L)
+            } else {
+                postInvalidateOnAnimation()
+            }
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(idleTick)
+        super.onDetachedFromWindow()
     }
 }
