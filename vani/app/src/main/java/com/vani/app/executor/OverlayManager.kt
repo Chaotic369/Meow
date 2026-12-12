@@ -53,8 +53,8 @@ import org.json.JSONObject
 
 /** Look of the Live-mode card; set in Settings > Overlay. */
 data class OverlayStyle(
-    val opacity: Int = 80, val bg: String = "#000000", val text: Float = 14.5f,
-    val radius: Int = 24, val orb: Int = 66, val outline: Boolean = false,
+    val opacity: Int = 96, val bg: String = "#FFFFFF", val text: Float = 14.5f,
+    val radius: Int = 20, val orb: Int = 60, val outline: Boolean = false,
 ) {
     companion object {
         fun from(p: Prefs) = OverlayStyle(p.overlayOpacity, p.overlayBg, p.overlayText, p.overlayRadius, p.overlayOrb, p.overlayOutline)
@@ -64,12 +64,12 @@ data class OverlayStyle(
 /** Timer / caption look from Settings > Widgets (the `widgets` JSON), shared with blackout.html. */
 private data class WidgetLook(val time: Int, val label: Int, val size: Float, val cap: Int) {
     companion object {
-        const val DEFAULT_SIZE = 36f
+        const val DEFAULT_SIZE = 32f
         fun from(json: String): WidgetLook {
             val o = runCatching { JSONObject(json) }.getOrNull()
             fun col(k: String, d: String) = runCatching { Color.parseColor(o?.optString(k, d) ?: d) }.getOrDefault(Color.parseColor(d))
             val size = (o?.optDouble("size", DEFAULT_SIZE.toDouble()) ?: DEFAULT_SIZE.toDouble()).toFloat().coerceIn(18f, 56f)
-            return WidgetLook(col("time", "#FF453A"), col("label", "#FFFFFF"), size, col("cap", "#F8F5FF"))
+            return WidgetLook(col("time", "#111827"), col("label", "#64748B"), size, col("cap", "#111827"))
         }
     }
 }
@@ -134,6 +134,13 @@ private class SvgIconView(c: Context, d: String) : View(c) {
     private val scaled = Path()
     private var ready = false
 
+    fun setColor(c: Int) {
+        if (paint.color != c) {
+            paint.color = c
+            invalidate()
+        }
+    }
+
     fun setPath(d: String) {
         if (d == currentData) return
         currentData = d
@@ -162,7 +169,7 @@ private class SvgIconView(c: Context, d: String) : View(c) {
         mtx.setScale(s, s)
         mtx.postTranslate(paddingLeft + (w - sz) / 2f, paddingTop + (h - sz) / 2f)
         rawPath.transform(mtx, scaled)
-        paint.strokeWidth = (2f * s).coerceAtLeast(1.4f)
+        paint.strokeWidth = (1.85f * s).coerceAtLeast(1.4f)
         ready = true
     }
 
@@ -179,6 +186,7 @@ class OverlayManager(private val ctx: Context) {
         private const val SVG_RESTART = "M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"
         private const val SVG_STOP = "M6 6l12 12M18 6L6 18"
         private const val SVG_BLACKOUT = "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"
+        private const val SVG_MIC = "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"
         private const val TAP_WINDOW_MS = 600L
         private const val TAPS_FOR_BLACKOUT = 4
         private val EASE_OUT = PathInterpolator(0.22f, 1f, 0.36f, 1f)
@@ -188,9 +196,11 @@ class OverlayManager(private val ctx: Context) {
     private var svc: VaniAccessibilityService? = null
     private var pill: View? = null
     private var bubble: View? = null
+    private var bubbleText: TextView? = null
     private var floatBtn: View? = null
     private var card: LiveCard? = null
-    private var dragTarget: TextView? = null
+    private var dragTarget: FrameLayout? = null
+    private var dragBtn: TextView? = null
 
     // What the card should show. Kept here (not in the card) so a re-created card restores it at once.
     private var timerModeOn = false
@@ -199,8 +209,8 @@ class OverlayManager(private val ctx: Context) {
     private var lastTimer = TimerFace("", "", false, false)
     private data class TimerFace(val label: String, val clock: String, val paused: Boolean, val done: Boolean)
 
-    @Volatile private var accentLight = Color.parseColor("#F0ABFC")
-    @Volatile private var liveAccent = Color.parseColor("#E879F9")
+    @Volatile private var accentLight = Color.parseColor("#64748B")
+    @Volatile private var liveAccent = Color.parseColor("#18181B")
     @Volatile private var lastAccentHex = ""
 
     private val idleToTimer = Runnable { liveTalking = false; syncSlot() }
@@ -223,10 +233,24 @@ class OverlayManager(private val ctx: Context) {
     ).apply { this.gravity = gravity; this.y = y }
 
     private fun dp(v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
-    private val accent: Int get() = runCatching { ColorUtils.blendARGB(Color.parseColor(VaniApp.get(ctx).latestPrefs.accent), Color.BLACK, 0.45f) }.getOrDefault(Color.parseColor("#5B21B6"))
-    private fun chip(text: String, bg: Int = accent) = TextView(svc ?: ctx).apply {
-        this.text = text; setTextColor(Color.WHITE); textSize = 13f; setPadding(dp(14), dp(8), dp(14), dp(8))
-        background = GradientDrawable().apply { cornerRadius = dp(24).toFloat(); setColor(bg) }
+    private fun applyShadow(v: View, elevDp: Int = 9) {
+        v.elevation = dp(elevDp).toFloat()
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            v.outlineAmbientShadowColor = 0x240F172A
+            v.outlineSpotShadowColor = 0x360F172A
+        }
+    }
+    private fun shadowWrap(child: View, padH: Int = 12, padTop: Int = 10, padBot: Int = 14): FrameLayout =
+        FrameLayout(child.context).apply {
+            clipChildren = false; clipToPadding = false
+            setPadding(dp(padH), dp(padTop), dp(padH), dp(padBot))
+            addView(child, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT))
+        }
+    private fun chip(text: String, bg: Int = Color.parseColor("#111827"), fg: Int = Color.WHITE) = TextView(svc ?: ctx).apply {
+        this.text = text; setTextColor(fg); textSize = 12.5f
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        setPadding(dp(14), dp(7), dp(14), dp(7))
+        background = GradientDrawable().apply { cornerRadius = dp(999).toFloat(); setColor(bg) }
     }
 
     // ------------------------------------------------------------------ pill / recorder / floating button
@@ -237,61 +261,93 @@ class OverlayManager(private val ctx: Context) {
         if (text == null || !canDraw()) return@post
         val row = LinearLayout(svc ?: ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable().apply { cornerRadius = dp(26).toFloat(); setColor(Color.parseColor("#E6101010")) }
-            setPadding(dp(6), dp(4), dp(6), dp(4))
-            addView(TextView(context).apply { this.text = text.take(40); setTextColor(Color.WHITE); textSize = 13f; setPadding(dp(12), 0, dp(10), 0) })
+            background = GradientDrawable().apply { cornerRadius = dp(999).toFloat(); setColor(Color.WHITE) }
+            applyShadow(this, 9)
+            setPadding(dp(6), dp(5), dp(6), dp(5))
+            addView(TextView(context).apply {
+                this.text = text.take(40); setTextColor(Color.parseColor("#111827")); textSize = 13f
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setPadding(dp(12), 0, dp(10), 0)
+            })
             addView(chip("Stop").apply { setOnClickListener { VaniApp.get(ctx).controller.stop() } })
         }
-        runCatching { wm()?.addView(row, lp(Gravity.TOP or Gravity.CENTER_HORIZONTAL, dp(48))); pill = row }
+        val wrap = shadowWrap(row)
+        val d = dur(320L)
+        if (d > 0L) { wrap.alpha = 0f; wrap.translationY = -dp(8).toFloat() }
+        if (runCatching { wm()?.addView(wrap, lp(Gravity.TOP or Gravity.CENTER_HORIZONTAL, dp(38))) }.isSuccess) {
+            pill = wrap
+            if (d > 0L) wrap.animate().alpha(1f).translationY(0f).setDuration(d).setInterpolator(EASE_OUT).start()
+        }
     }
 
     /** Recorder bubble: draggable, tap to finish recording. */
     fun showRecorder(onStop: () -> Unit, countText: () -> String) = main.post {
-        bubble?.let { runCatching { wm()?.removeView(it) } }
+        bubble?.let { runCatching { wm()?.removeView(it) } }; bubble = null; bubbleText = null
         if (!canDraw()) return@post
-        val v = chip("● ${countText()} · tap to stop")
-        val p = lp(Gravity.TOP or Gravity.END, dp(120)).apply { x = dp(12) }
+        val tv = chip("● ${countText()} · Tap to stop", bg = Color.WHITE, fg = Color.parseColor("#111827")).apply {
+            applyShadow(this, 9)
+        }
+        val wrap = shadowWrap(tv)
+        val p = lp(Gravity.TOP or Gravity.END, dp(112)).apply { x = dp(4) }
         var sx = 0f; var sy = 0f; var ox = 0; var oy = 0; var moved = false
-        v.setOnTouchListener { _, e ->
+        wrap.setOnTouchListener { _, e ->
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; ox = p.x; oy = p.y; moved = false }
                 MotionEvent.ACTION_MOVE -> {
                     val dx = (e.rawX - sx).toInt(); val dy = (e.rawY - sy).toInt()
                     if (kotlin.math.abs(dx) + kotlin.math.abs(dy) > 12) moved = true
                     val nx = ox - dx; val ny = oy + dy
-                    if (nx != p.x || ny != p.y) { p.x = nx; p.y = ny; runCatching { wm()?.updateViewLayout(v, p) } }
+                    if (nx != p.x || ny != p.y) { p.x = nx; p.y = ny; runCatching { wm()?.updateViewLayout(wrap, p) } }
                 }
                 MotionEvent.ACTION_UP -> if (!moved) onStop()
             }; true
         }
-        runCatching { wm()?.addView(v, p); bubble = v }
+        runCatching { wm()?.addView(wrap, p); bubble = wrap; bubbleText = tv }
     }
-    fun updateRecorder(text: String) = main.post { (bubble as? TextView)?.text = "● $text · tap to stop" }
-    fun hideRecorder() = main.post { bubble?.let { runCatching { wm()?.removeView(it) } }; bubble = null }
+    fun updateRecorder(text: String) = main.post { bubbleText?.text = "● $text · Tap to stop" }
+    fun hideRecorder() = main.post { bubble?.let { runCatching { wm()?.removeView(it) } }; bubble = null; bubbleText = null }
 
     /** Persistent floating mic button trigger. */
     fun showFloatingButton(on: Boolean) = main.post {
         floatBtn?.let { runCatching { wm()?.removeView(it) } }; floatBtn = null
         if (!on || !canDraw()) return@post
-        val v = chip("🎙")
-        val p = lp(Gravity.CENTER_VERTICAL or Gravity.END, 0)
-        v.setOnClickListener { VaniApp.get(ctx).live.trigger("Floating button") }
-        runCatching { wm()?.addView(v, p); floatBtn = v }
+        val c = svc ?: ctx
+        val btn = FrameLayout(c).apply {
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) }
+            applyShadow(this, 9)
+            addView(SvgIconView(c, SVG_MIC).apply {
+                setColor(Color.parseColor("#111827"))
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+            }, FrameLayout.LayoutParams(dp(48), dp(48)))
+            setOnClickListener { VaniApp.get(ctx).live.trigger("Floating button") }
+        }
+        val wrap = shadowWrap(btn, 10, 10, 12)
+        val p = lp(Gravity.CENTER_VERTICAL or Gravity.END, 0).apply { x = dp(4) }
+        val d = dur(320L)
+        if (d > 0L) { wrap.alpha = 0f; wrap.scaleX = 0.9f; wrap.scaleY = 0.9f }
+        if (runCatching { wm()?.addView(wrap, p) }.isSuccess) {
+            floatBtn = wrap
+            if (d > 0L) wrap.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(d).setInterpolator(EASE_OUT).start()
+        }
     }
 
     // ------------------------------------------------------------------ the Live card
 
     /**
      * One window, one touch handler, two faces. Dragging works from anywhere on the card (orb, caption, timer).
-     * A single tap smoothly toggles the timer controls (timer face) or the caption (talk face); four quick taps open blackout.
+     * A single tap toggles the timer controls (timer face) or the caption (talk face); four quick taps open blackout.
      * FLAG_NOT_TOUCHABLE is never set at creation; it is only added temporarily by [setGesturePassThrough].
      */
     private inner class LiveCard(
         c: Context,
         private val onEnd: () -> Unit,
         val timerOnly: Boolean,
-    ) : LinearLayout(c) {
+    ) : FrameLayout(c) {
         private val pad = dp(8)
+        private val shH = dp(12)
+        private val shTop = dp(10)
+        private val shBot = dp(14)
+        private val surface = LinearLayout(c)
         val orb = OrbView(c).apply { liveActive = true }
         val tv = TextView(c)
         val cap = LinearLayout(c)
@@ -300,10 +356,12 @@ class OverlayManager(private val ctx: Context) {
         private val tLabel = TextView(c)
         private val tClock = TextView(c)
         private val tBtns = LinearLayout(c)
+        private val tIcons = ArrayList<SvgIconView>()
         private val tPause: SvgIconView
         private val bg = GradientDrawable()
         private val want = HashMap<View, Boolean>()
-        val params: WindowManager.LayoutParams = lp(Gravity.TOP or Gravity.START, 0).apply { x = dp(10) - pad; y = dp(84) - pad }
+        var isLightSurface = true
+        val params: WindowManager.LayoutParams = lp(Gravity.TOP or Gravity.START, 0).apply { x = dp(10) - shH; y = dp(84) - shTop }
 
         // touch state
         private var downX = 0f; private var downY = 0f; private var startX = 0; private var startY = 0
@@ -311,72 +369,85 @@ class OverlayManager(private val ctx: Context) {
         private var tapCount = 0; private var lastTapMs = 0L
 
         init {
-            orientation = HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(pad, pad, pad, pad)
-            background = bg
+            clipChildren = false; clipToPadding = false
+            setPadding(shH, shTop, shH, shBot)
+
+            surface.orientation = LinearLayout.HORIZONTAL; surface.gravity = Gravity.CENTER_VERTICAL
+            surface.setPadding(pad, pad, pad, pad)
+            surface.background = bg
+            applyShadow(surface, 10)
 
             tv.apply {
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                setShadowLayer(dp(3).toFloat(), 0f, dp(1).toFloat(), 0x99000000.toInt())
                 ellipsize = TextUtils.TruncateAt.END; maxLines = 8
-                setLineSpacing(0f, 1.25f); letterSpacing = 0.01f; includeFontPadding = false
-                setPadding(dp(8), dp(6), dp(10), dp(6))
+                setLineSpacing(0f, 1.28f); letterSpacing = 0.005f; includeFontPadding = false
+                setPadding(dp(8), dp(5), dp(10), dp(5))
             }
-            cap.addView(tv, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+            cap.addView(tv, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             want[cap] = true
 
-            talkRow.orientation = HORIZONTAL; talkRow.gravity = Gravity.CENTER_VERTICAL
-            talkRow.addView(orb, LayoutParams(dp(40), dp(40)))
-            talkRow.addView(cap, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = dp(2) })
+            talkRow.orientation = LinearLayout.HORIZONTAL; talkRow.gravity = Gravity.CENTER_VERTICAL
+            talkRow.addView(orb, LinearLayout.LayoutParams(dp(40), dp(40)))
+            talkRow.addView(cap, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(2) })
 
-            tLabel.apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; visibility = GONE; typeface = Typeface.DEFAULT_BOLD; includeFontPadding = false; setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13f) }
-            tClock.apply { typeface = Typeface.DEFAULT_BOLD; includeFontPadding = false; letterSpacing = 0.02f; maxLines = 1 }
+            tLabel.apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; visibility = GONE; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); includeFontPadding = false; setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12.5f) }
+            tClock.apply { typeface = Typeface.create("sans-serif-medium", Typeface.BOLD); fontFeatureSettings = "tnum"; includeFontPadding = false; letterSpacing = 0.01f; maxLines = 1 }
             fun icon(path: String, desc: String, onClick: () -> Unit) = SvgIconView(c, path).apply {
-                contentDescription = desc; alpha = 0.9f; setPadding(dp(6), dp(6), dp(6), dp(6))
-                layoutParams = LayoutParams(dp(28), dp(28)).apply { marginStart = dp(2); marginEnd = dp(2) }
+                contentDescription = desc; alpha = 0.85f; setPadding(dp(6), dp(6), dp(6), dp(6))
+                layoutParams = LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginStart = dp(2); marginEnd = dp(2) }
                 setOnClickListener { onClick() }
+                tIcons.add(this)
             }
             tPause = icon(SVG_PAUSE, "Pause") { BlackoutOverlay.togglePause() }
-            tBtns.orientation = HORIZONTAL; tBtns.gravity = Gravity.CENTER; tBtns.visibility = GONE
+            tBtns.orientation = LinearLayout.HORIZONTAL; tBtns.gravity = Gravity.CENTER; tBtns.visibility = GONE
             tBtns.addView(tPause)
             tBtns.addView(icon(SVG_RESTART, "Restart") { BlackoutOverlay.restartTimer() })
             tBtns.addView(icon(SVG_STOP, "Cancel") { BlackoutOverlay.close() })
             tBtns.addView(icon(SVG_BLACKOUT, "Blackout") { BlackoutOverlay.enterBlackoutFromMain() })
             want[tBtns] = false
 
-            tBox.orientation = VERTICAL; tBox.gravity = Gravity.CENTER_HORIZONTAL; tBox.visibility = GONE
+            tBox.orientation = LinearLayout.VERTICAL; tBox.gravity = Gravity.CENTER_HORIZONTAL; tBox.visibility = GONE
             tBox.minimumWidth = dp(96)
             tBox.setPadding(dp(8), dp(2), dp(8), dp(2))
-            tBox.addView(tLabel, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(2) })
-            tBox.addView(tClock, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
-            tBox.addView(tBtns, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
+            tBox.addView(tLabel, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(2) })
+            tBox.addView(tClock, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            tBox.addView(tBtns, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
 
             val slot = FrameLayout(c)
             slot.addView(talkRow, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL or Gravity.START))
             slot.addView(tBox, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
-            addView(slot, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+            surface.addView(slot, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            addView(surface, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT))
         }
 
         /** One code path for first build and live Settings changes. */
         fun applyLook(style: OverlayStyle, look: WidgetLook) {
-            val base = runCatching { Color.parseColor(style.bg) }.getOrDefault(Color.BLACK)
+            val base = runCatching { Color.parseColor(style.bg) }.getOrDefault(Color.WHITE)
+            val isLight = ColorUtils.calculateLuminance(base) > 0.5
+            isLightSurface = isLight
+            orb.onLight = isLight
             val a = style.opacity.coerceIn(0, 100) * 255 / 100
             bg.shape = GradientDrawable.RECTANGLE
             bg.cornerRadius = dp(style.radius.coerceIn(0, 34)).toFloat()
             bg.setColor(Color.argb(a, Color.red(base), Color.green(base), Color.blue(base)))
-            if (style.outline) bg.setStroke(dp(1), Color.parseColor("#66F0ABFC")) else bg.setStroke(0, Color.TRANSPARENT)
+            if (style.outline) bg.setStroke(dp(1), ColorUtils.setAlphaComponent(liveAccent, 0x55)) else bg.setStroke(0, Color.TRANSPARENT)
+            surface.elevation = if (a > 24) dp(10).toFloat() else 0f
             val orbPx = dp(style.orb.coerceIn(44, 100)) * 3 / 4
             (orb.layoutParams as? LinearLayout.LayoutParams)?.let {
                 if (it.width != orbPx || it.height != orbPx) { it.width = orbPx; it.height = orbPx; orb.layoutParams = it }
             }
             val dm = ctx.resources.displayMetrics
-            val capMax = minOf(dm.widthPixels - orbPx - dp(34) - pad * 2, dp(VaniApp.get(ctx).latestPrefs.overlayWidth.coerceIn(120, 260)))
+            val capMax = minOf(dm.widthPixels - orbPx - dp(34) - pad * 2 - shH * 2, dp(VaniApp.get(ctx).latestPrefs.overlayWidth.coerceIn(120, 260)))
             tv.maxWidth = capMax.coerceAtLeast(dp(80))
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, style.text.coerceIn(10f, 34f) * 0.85f)
-            tv.setTextColor(look.cap)
-            tLabel.setTextColor(look.label)
+            val capColor = if (isLight && ColorUtils.calculateLuminance(look.cap) > 0.65) Color.parseColor("#111827") else look.cap
+            val lblColor = if (isLight && ColorUtils.calculateLuminance(look.label) > 0.65) Color.parseColor("#64748B") else look.label
+            val iconColor = if (isLight) Color.parseColor("#111827") else Color.WHITE
+            tv.setTextColor(capColor)
+            tLabel.setTextColor(lblColor)
             tClock.setTextColor(look.time)
             tClock.setTextSize(TypedValue.COMPLEX_UNIT_DIP, look.size)
+            tIcons.forEach { it.setColor(iconColor) }
             invalidate()
         }
 
@@ -399,7 +470,7 @@ class OverlayManager(private val ctx: Context) {
             if (!immediate && want[v] == show && ((v.visibility == VISIBLE) == show)) return
             want[v] = show
             v.animate().cancel()
-            val d = if (immediate) 0L else dur(if (show) 220L else 160L)
+            val d = if (immediate) 0L else dur(if (show) 360L else 280L)
             if (d == 0L) {
                 settle(v)
                 return
@@ -485,7 +556,7 @@ class OverlayManager(private val ctx: Context) {
             val sc = if (on) (dp(48).toFloat() / maxOf(width, height).coerceAtLeast(dp(48))).coerceIn(0.24f, 0.55f) else 1f
             val al = if (on) 0.88f else 1f
             animate().cancel()
-            val d = dur(160L)
+            val d = dur(280L)
             if (d > 0L) animate().scaleX(sc).scaleY(sc).alpha(al).setDuration(d).setInterpolator(EASE_OUT).start()
             else { scaleX = sc; scaleY = sc; alpha = al }
         }
@@ -518,49 +589,49 @@ class OverlayManager(private val ctx: Context) {
     // ---- drag-to-close target (a separate, never-touchable window) ----
     private fun showDragTarget() {
         if (dragTarget != null) return
-        val acc = liveAccent
         val t = TextView(svc ?: ctx).apply {
-            text = "✕"; gravity = Gravity.CENTER; setTextColor(Color.WHITE); textSize = 22f
-            alpha = if (isCalm()) 1f else 0f
-            scaleX = if (isCalm()) 1f else 0.85f; scaleY = if (isCalm()) 1f else 0.85f
+            text = "✕"; gravity = Gravity.CENTER; setTextColor(Color.parseColor("#111827")); textSize = 20f
             background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(30).toFloat()
-                setColor(ColorUtils.setAlphaComponent(ColorUtils.blendARGB(acc, Color.BLACK, 0.45f), 0xE6))
-                setStroke(dp(2), ColorUtils.setAlphaComponent(ColorUtils.blendARGB(acc, Color.WHITE, 0.25f), 0xCC))
+                shape = GradientDrawable.OVAL
+                setColor(Color.WHITE)
             }
+            applyShadow(this, 10)
+            layoutParams = FrameLayout.LayoutParams(dp(56), dp(56))
         }
-        val tp = WindowManager.LayoutParams(dp(60), dp(60), overlayType(),
+        val wrap = FrameLayout(svc ?: ctx).apply {
+            clipChildren = false; clipToPadding = false
+            setPadding(dp(14), dp(12), dp(14), dp(16))
+            addView(t)
+        }
+        val tp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, overlayType(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or SHOW_LOCKED, PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; y = dp(56) }
-        if (runCatching { wm()?.addView(t, tp) }.isSuccess) {
-            dragTarget = t
-            val d = dur(180L)
-            if (d > 0L) t.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(d).setInterpolator(EASE_OUT).start()
+        ).apply { gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; y = dp(42) }
+        val d = dur(300L)
+        if (d > 0L) { wrap.alpha = 0f; wrap.scaleX = 0.88f; wrap.scaleY = 0.88f }
+        if (runCatching { wm()?.addView(wrap, tp) }.isSuccess) {
+            dragTarget = wrap
+            dragBtn = t
+            if (d > 0L) wrap.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(d).setInterpolator(EASE_OUT).start()
         }
     }
     private fun setTargetHot(on: Boolean) {
-        val t = dragTarget ?: return
-        // Scaling a view inside its WRAP_CONTENT overlay window clips it at the window edge, so highlight with fill, ring and alpha instead.
+        val t = dragBtn ?: return
+        (t.background as? GradientDrawable)?.setColor(if (on) Color.parseColor("#FEE2E2") else Color.WHITE)
+        t.setTextColor(if (on) Color.parseColor("#DC2626") else Color.parseColor("#111827"))
+        val d = dur(240L)
+        val sc = if (on) 1.08f else 1f
         t.animate().cancel()
-        t.scaleX = 1f; t.scaleY = 1f
-        val idleFill = ColorUtils.setAlphaComponent(ColorUtils.blendARGB(liveAccent, Color.BLACK, 0.45f), 0xE6)
-        (t.background as? GradientDrawable)?.apply {
-            setColor(if (on) liveAccent else idleFill)
-            setStroke(if (on) dp(3) else dp(2), if (on) Color.WHITE else ColorUtils.setAlphaComponent(Color.WHITE, 0xB0))
-        }
-        val d = dur(140L)
-        val a = if (on) 1f else 0.92f
-        if (d > 0L) t.animate().alpha(a).setDuration(d).setInterpolator(EASE_OUT).start() else t.alpha = a
+        if (d > 0L) t.animate().scaleX(sc).scaleY(sc).setDuration(d).setInterpolator(EASE_OUT).start() else { t.scaleX = sc; t.scaleY = sc }
     }
-    private fun removeDragTarget() { dragTarget?.let { t -> t.animate().cancel(); runCatching { wm()?.removeView(t) } }; dragTarget = null }
+    private fun removeDragTarget() { dragTarget?.let { t -> t.animate().cancel(); runCatching { wm()?.removeView(t) } }; dragTarget = null; dragBtn = null }
 
     // ---- creating / removing the card ----
     private fun addCard(style: OverlayStyle, onEnd: () -> Unit, timerOnly: Boolean) {
         removeLiveNow()
         if (!canDraw()) return
         val prefs = VaniApp.get(ctx).latestPrefs
-        val acc = runCatching { Color.parseColor(prefs.accent) }.getOrDefault(Color.parseColor("#E879F9"))
+        val acc = runCatching { Color.parseColor(prefs.accent) }.getOrDefault(Color.parseColor("#18181B"))
         accentLight = ColorUtils.blendARGB(acc, Color.WHITE, 0.25f); liveAccent = acc; lastAccentHex = prefs.accent
         val v = LiveCard(svc ?: ctx, onEnd, timerOnly)
         v.orb.accent = acc
@@ -568,15 +639,12 @@ class OverlayManager(private val ctx: Context) {
         v.applyLook(style, WidgetLook.from(prefs.widgets))
         v.setTimer(lastTimer)
         v.showFace(timerOnly || (timerModeOn && !liveTalking), immediate = true)
-        val animateIn = !BlackoutOverlay.black && !isCalm()
-        if (animateIn) { v.alpha = 0f; v.scaleX = 0.94f; v.scaleY = 0.94f }
+        val d = if (BlackoutOverlay.black) 0L else dur(380L)
+        if (d > 0L) { v.alpha = 0f; v.scaleX = 0.94f; v.scaleY = 0.94f }
         if (!runCatching { wm()?.addView(v, v.params) }.isSuccess) return
         card = v
-        if (BlackoutOverlay.black) {
-            v.visibility = View.INVISIBLE
-        } else if (animateIn) {
-            v.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220L).setInterpolator(EASE_OUT).start()
-        }
+        if (BlackoutOverlay.black) v.visibility = View.INVISIBLE
+        else if (d > 0L) v.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(d).setInterpolator(EASE_OUT).start()
     }
 
     /** Timer / stopwatch with no Live session running: a timer-only card (same look, same place, same drag). */
@@ -623,7 +691,7 @@ class OverlayManager(private val ctx: Context) {
 
     private fun hideLiveView() = main.post {
         val v = card ?: return@post
-        val d = dur(180L)
+        val d = dur(300L)
         if (d == 0L) { removeLiveNow(); return@post }
         v.animate().alpha(0f).scaleX(0.95f).scaleY(0.95f).setDuration(d).setInterpolator(EASE_OUT)
             .withEndAction { if (card === v) removeLiveNow() else runCatching { wm()?.removeView(v) } }.start()
@@ -643,7 +711,7 @@ class OverlayManager(private val ctx: Context) {
     fun hideAll() {
         removeLiveNow()
         pill?.let { runCatching { wm()?.removeView(it) } }; bubble?.let { runCatching { wm()?.removeView(it) } }; floatBtn?.let { runCatching { wm()?.removeView(it) } }
-        pill = null; bubble = null; floatBtn = null
+        pill = null; bubble = null; bubbleText = null; floatBtn = null
     }
 
     // ------------------------------------------------------------------ live text / modes
@@ -668,7 +736,7 @@ class OverlayManager(private val ctx: Context) {
         if (on) {
             v.visibility = View.INVISIBLE
         } else {
-            val d = dur(200L)
+            val d = dur(340L)
             if (d == 0L) {
                 v.alpha = 1f; v.scaleX = 1f; v.scaleY = 1f; v.visibility = View.VISIBLE
             } else {
@@ -679,15 +747,22 @@ class OverlayManager(private val ctx: Context) {
     }
 
     private fun drawLive(text: String) = main.post {
-        val tv = card?.tv ?: return@post
+        val c = card ?: return@post
+        val tv = c.tv
         val you = text.startsWith("You:"); val vani = text.startsWith("Vani:")
         if (you || vani) {
             val who = if (you) "YOU" else "VANI"
             val n = who.length
             val sp = SpannableString(who + "\n" + text.substring(if (you) 4 else 5).trim())
-            sp.setSpan(ForegroundColorSpan(if (you) Color.parseColor("#FFC857") else accentLight), 0, n, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val labelCol = if (c.isLightSurface) {
+                if (you) Color.parseColor("#64748B")
+                else if (ColorUtils.calculateLuminance(liveAccent) > 0.65) Color.parseColor("#111827") else liveAccent
+            } else {
+                if (you) Color.parseColor("#FFC857") else accentLight
+            }
+            sp.setSpan(ForegroundColorSpan(labelCol), 0, n, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sp.setSpan(StyleSpan(Typeface.BOLD), 0, n, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            sp.setSpan(RelativeSizeSpan(0.75f), 0, n, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sp.setSpan(RelativeSizeSpan(0.72f), 0, n, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             tv.text = sp
         } else tv.text = text
     }
@@ -695,14 +770,14 @@ class OverlayManager(private val ctx: Context) {
     /** 0 connecting / idle, 1 listening, 2 speaking, 3 working. */
     fun setLiveMode(m: Int) {
         LiveStatus.mode.value = m; lastLiveMode = m
-        card?.orb?.mode = m; BlackoutOverlay.mode(m); BlackoutOverlay.speaking(m == ORB_SPEAKING); orbGlow(m == ORB_SPEAKING)
+        card?.orb?.mode = m; BlackoutOverlay.mode(m); BlackoutOverlay.speaking(m == ORB_SPEAKING)
         main.post {
             if (m == ORB_SPEAKING || m == ORB_WORKING) {
                 liveTalking = true; main.removeCallbacks(idleToTimer); syncSlot()
             } else if (timerModeOn) {
                 main.removeCallbacks(idleToTimer); main.postDelayed(idleToTimer, 2200L)
             }
-            if (m == ORB_SPEAKING && card != null && !BlackoutOverlay.black) showEdgeGlow() else hideEdgeGlow()
+            hideEdgeGlow()
         }
     }
 
@@ -717,69 +792,17 @@ class OverlayManager(private val ctx: Context) {
         liveAccent = c
         card?.orb?.accent = c
         LiveStatus.text.value.takeIf { it.isNotBlank() }?.let { drawLive(it) }
-        edgeGlow?.background = EdgeGlowDrawable(c, dp(36).toFloat())
-        if (glowColor != 0) orbGlow(true)
     }
 
-    // ------------------------------------------------------------------ glow (kept subtle)
+    // ------------------------------------------------------------------ glow disabled for static minimalist theme
 
     private var glowAnim: ValueAnimator? = null
     private var glowColor = 0
-
-    /** Faint accent halo behind the small orb while Vani speaks. */
-    private fun orbGlow(on: Boolean) = main.post {
-        val o = card?.orb ?: return@post
-        if (!on) {
-            glowAnim?.cancel(); glowAnim = null; glowColor = 0
-            o.background = null
-            return@post
-        }
-        if (glowColor == liveAccent && (glowAnim?.isRunning == true || isCalm())) return@post
-        glowAnim?.cancel(); glowAnim = null
-        glowColor = liveAccent
-        val r = if (o.width > 0) o.width / 2f else dp(20).toFloat()
-        val g = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL; gradientType = GradientDrawable.RADIAL_GRADIENT; gradientRadius = r
-            colors = intArrayOf(ColorUtils.setAlphaComponent(liveAccent, 0x4D), ColorUtils.setAlphaComponent(liveAccent, 0x18), 0)
-        }
-        o.background = g
-        if (isCalm()) {
-            g.alpha = 150
-        } else {
-            glowAnim = ValueAnimator.ofInt(90, 200).apply {
-                duration = 900; repeatMode = ValueAnimator.REVERSE; repeatCount = ValueAnimator.INFINITE
-                addUpdateListener { g.alpha = it.animatedValue as Int }
-                start()
-            }
-        }
-    }
+    private fun orbGlow(on: Boolean) = main.post { card?.orb?.background = null }
 
     private var edgeGlow: View? = null
     private var edgeGlowAnim: ObjectAnimator? = null
-
-    private fun showEdgeGlow() {
-        if (edgeGlow != null || !canDraw()) return
-        val v = View(svc ?: ctx).apply {
-            background = EdgeGlowDrawable(liveAccent, dp(36).toFloat())
-            alpha = if (isCalm()) 0.35f else 0f
-        }
-        val glp = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, overlayType(),
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT
-        )
-        if (runCatching { wm()?.addView(v, glp) }.isSuccess) {
-            edgeGlow = v
-            edgeGlowAnim?.cancel(); edgeGlowAnim = null
-            if (!isCalm()) {
-                edgeGlowAnim = ObjectAnimator.ofFloat(v, "alpha", 0.2f, 0.55f).apply {
-                    duration = 1400L
-                    repeatMode = ValueAnimator.REVERSE
-                    repeatCount = ValueAnimator.INFINITE
-                    start()
-                }
-            }
-        }
-    }
+    private fun showEdgeGlow() {}
 
     private fun hideEdgeGlow() {
         val v = edgeGlow ?: return
